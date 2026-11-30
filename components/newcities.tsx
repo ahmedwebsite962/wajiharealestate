@@ -175,7 +175,12 @@ export default function NewCities({ cities = DEFAULT_CITIES }: { cities?: City[]
                   alt={`صورة مدينة ${c.name}`}
                   title={`مشروعات ${c.name}`}
                   fill
-                  sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw"
+                  quality={65}
+                  sizes={
+                    i === 0
+                      ? "(max-width:640px) 92vw, (max-width:1024px) 94vw, 50vw"
+                      : "(max-width:640px) 92vw, (max-width:1024px) 46vw, 25vw"
+                  }
                   className="wj-cx-img"
                   onError={(e) => {
                     e.currentTarget.style.display = "none";

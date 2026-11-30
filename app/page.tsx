@@ -2,6 +2,7 @@ import Hero from "@/components/Hero";
 import HotOffers from "@/components/HotOffers";
 import NewCities from "@/components/newcities";
 import Installment from "@/components/Installment";
+import MapSection from "@/components/map-section";
 
 export default function HomePage() {
   return (
@@ -10,6 +11,7 @@ export default function HomePage() {
       <HotOffers />
       <NewCities />
       <Installment />
+      <MapSection />
     </main>
   );
 }

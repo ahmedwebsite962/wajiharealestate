@@ -58,7 +58,7 @@ const DEFAULT_OFFERS: Offer[] = [
   {
     id: "o1", kind: "eoi", hot: true,
     project: "مشروع الأفق", developer: "اسم المطوّر", location: "العاصمة الإدارية الجديدة",
-    image: "/offers/offer-1.jpg",
+    image: "/horizon.webp",
     headline: "باب الـ EOI مفتوح بأسعار الإطلاق",
     seal: { big: "EOI", small: "مفتوح" },
     terms: ["تسجيل اهتمام بدون التزام", "أولوية اختيار الوحدة", "أسعار الإطلاق الحصرية"],
@@ -69,7 +69,7 @@ const DEFAULT_OFFERS: Offer[] = [
   {
     id: "o2", kind: "cash",
     project: "مشروع الواحة", developer: "اسم المطوّر", location: "القاهرة الجديدة",
-    image: "/offers/offer-2.jpg",
+    image: "/elwaha.webp",
     headline: "خصم إضافي عند السداد كاش",
     seal: { big: "10%", small: "خصم كاش" },
     terms: ["استلام فوري", "تشطيب كامل", "فيو لاند سكيب"],
@@ -80,7 +80,7 @@ const DEFAULT_OFFERS: Offer[] = [
   {
     id: "o3", kind: "installment", hot: true,
     project: "مشروع الساحل", developer: "اسم المطوّر", location: "العلمين الجديدة",
-    image: "/offers/offer-3.jpg",
+    image: "/elsahl.webp",
     headline: "تقسيط أطول على سنوات إضافية",
     seal: { big: "12", small: "سنة تقسيط" },
     terms: ["مقدم يبدأ من 5%", "بدون فوائد", "إطلالة مباشرة على البحر"],
@@ -91,7 +91,7 @@ const DEFAULT_OFFERS: Offer[] = [
   {
     id: "o4", kind: "launch",
     project: "مشروع الجوهرة", developer: "اسم المطوّر", location: "الشيخ زايد",
-    image: "/offers/offer-4.jpg",
+    image: "/elgawhra.webp",
     headline: "إطلاق المرحلة الأولى بأسعار خاصة",
     seal: { big: "جديد", small: "إطلاق" },
     terms: ["مساحات من 90 م²", "مدخل خاص لكل وحدة", "كمبوند متكامل الخدمات"],
