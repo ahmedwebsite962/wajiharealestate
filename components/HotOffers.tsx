@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,6 +12,8 @@ import {
   FaChevronRight,
   FaFire,
   FaMapMarkerAlt,
+  FaPause,
+  FaPlay,
   FaRegClock,
 } from "react-icons/fa";
 
@@ -26,7 +28,7 @@ export type Offer = {
   project: string;
   developer: string;
   location: string;
-  image: string; // داخل public، مثال: /offers/offer-1.jpg
+  image: string; // داخل public، مثال: /horizon.webp
   headline: string; // سطر العرض الأساسي
   seal: { big: string; small: string }; // الختم الدائري (10% / خصم كاش)
   terms: string[]; // شروط/مميزات مختصرة (3 كحد أقصى بتظهر)
@@ -101,7 +103,7 @@ const DEFAULT_OFFERS: Offer[] = [
   },
 ];
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://your-domain.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://wajiharealestate.com";
 const vars = (o: Record<string, string | number>) => o as CSSProperties;
 
 /* ------------------------------------------------------------------ */
@@ -135,7 +137,15 @@ function tiltReset(e: ReactPointerEvent<HTMLElement>) {
 /* ------------------------------------------------------------------ */
 /* كارت العرض                                                          */
 /* ------------------------------------------------------------------ */
-function OfferCard({ o, now }: { o: Offer; now: number | null }) {
+function OfferCard({
+  o,
+  now,
+  clone = false,
+}: {
+  o: Offer;
+  now: number | null;
+  clone?: boolean;
+}) {
   const end = o.endsAt ? Date.parse(o.endsAt) : null;
   const t = end !== null && now !== null ? timeLeft(end, now) : null;
   const cells: [string, number | undefined][] = [
@@ -156,18 +166,18 @@ function OfferCard({ o, now }: { o: Offer; now: number | null }) {
       >
         <div className="wj-of-media">
           <div className="wj-of-clip">
-          <Image
-            src={o.image}
-            alt={`صورة ${o.project} في ${o.location}`}
-            title={`${o.project} - ${o.location}`}
-            fill
-            sizes="(max-width:640px) 86vw, 360px"
-            className="wj-of-img"
-            onError={(e) => {
-              e.currentTarget.style.display = "none";
-            }}
-          />
-          <span className="wj-of-shade" aria-hidden="true" />
+            <Image
+              src={o.image}
+              alt={`صورة ${o.project} في ${o.location}`}
+              title={`${o.project} - ${o.location}`}
+              fill
+              sizes="(max-width:640px) 86vw, 360px"
+              className="wj-of-img"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+            />
+            <span className="wj-of-shade" aria-hidden="true" />
           </div>
           <span className="wj-of-badge">
             <i aria-hidden="true" />
@@ -231,6 +241,7 @@ function OfferCard({ o, now }: { o: Offer; now: number | null }) {
           <Link
             href={o.href}
             className="wj-of-cta"
+            tabIndex={clone ? -1 : undefined}
             title={`${KINDS[o.kind].cta} - ${o.project}`}
             aria-label={`${KINDS[o.kind].cta} - ${o.project}`}
           >
@@ -250,8 +261,8 @@ export default function HotOffers({ offers = DEFAULT_OFFERS }: { offers?: Offer[
   const reduce = useReducedMotion();
   const [now, setNow] = useState<number | null>(null);
   const [filter, setFilter] = useState<"all" | OfferKind>("all");
-  const [edge, setEdge] = useState({ prev: false, next: true });
-  const trackRef = useRef<HTMLUListElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [direction, setDirection] = useState<"normal" | "reverse">("normal");
 
   /* مؤقت واحد لكل العدّادات (بيبدأ بعد الـ mount لتفادي hydration mismatch) */
   useEffect(() => {
@@ -270,36 +281,21 @@ export default function HotOffers({ offers = DEFAULT_OFFERS }: { offers?: Offer[
     [live, filter]
   );
 
-  const measure = useCallback(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    const pos = Math.abs(el.scrollLeft);
-    const prev = pos > 4;
-    const next = pos < max - 4;
-    setEdge((p) => (p.prev === prev && p.next === next ? p : { prev, next }));
-  }, []);
+  /* نضمن إن المجموعة الواحدة تملأ الشاشة بالكامل عشان الحركة تكون متصلة بلا فراغات */
+  const marqueeSet = useMemo(() => {
+    if (visible.length === 0) return [];
+    const repeat = Math.max(1, Math.ceil(4 / visible.length));
+    const list: { offer: Offer; key: string; isRepeat: boolean }[] = [];
+    for (let r = 0; r < repeat; r++) {
+      visible.forEach((offer) => {
+        list.push({ offer, key: `${r}-${offer.id}`, isRepeat: r > 0 });
+      });
+    }
+    return list;
+  }, [visible]);
 
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [measure, visible.length]);
-
-  useEffect(() => {
-    trackRef.current?.scrollTo({ left: 0 });
-  }, [filter]);
-
-  /* في RTL: التالي = سكرول لليسار (قيمة سالبة) */
-  const slide = (dir: 1 | -1) => {
-    const el = trackRef.current;
-    if (!el) return;
-    const step = Math.min(el.clientWidth * 0.85, 760);
-    el.scrollBy({ left: -dir * step, behavior: reduce ? "auto" : "smooth" });
-  };
+  /* سرعة ثابتة ومتزنة مهما تغير عدد الكروت */
+  const durationSec = Math.max(26, marqueeSet.length * 7.5);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -323,7 +319,7 @@ export default function HotOffers({ offers = DEFAULT_OFFERS }: { offers?: Offer[
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
 
-      {/* شريط متحرك */}
+      {/* شريط الأخبار العلوي */}
       <div className="wj-of-ticker" aria-hidden="true">
         <div className="wj-of-tick-track">
           {[0, 1].map((n) => (
@@ -360,24 +356,46 @@ export default function HotOffers({ offers = DEFAULT_OFFERS }: { offers?: Offer[
             </p>
           </div>
 
+          {/* أزرار التحكم في الشريط المتحرك (اتجاه + إيقاف/تشغيل) */}
           <div className="wj-of-ctrl">
             <button
               type="button"
               className="wj-of-arrow"
-              aria-label="العروض السابقة"
-              title="العروض السابقة"
-              disabled={!edge.prev}
-              onClick={() => slide(-1)}
+              data-active={direction === "normal" && !paused}
+              aria-label="تحريك الشريط لليمين"
+              title="تحريك الشريط لليمين"
+              onClick={() => {
+                setDirection("normal");
+                setPaused(false);
+              }}
             >
               <FaChevronRight aria-hidden="true" focusable="false" />
             </button>
             <button
               type="button"
               className="wj-of-arrow"
-              aria-label="العروض التالية"
-              title="العروض التالية"
-              disabled={!edge.next}
-              onClick={() => slide(1)}
+              data-active={paused}
+              aria-label={paused ? "تشغيل الشريط المتحرك" : "إيقاف الشريط مؤقتاً"}
+              title={paused ? "تشغيل الشريط المتحرك" : "إيقاف الشريط مؤقتاً"}
+              aria-pressed={paused}
+              onClick={() => setPaused((p) => !p)}
+            >
+              {paused ? (
+                <FaPlay aria-hidden="true" focusable="false" />
+              ) : (
+                <FaPause aria-hidden="true" focusable="false" />
+              )}
+            </button>
+            <button
+              type="button"
+              className="wj-of-arrow"
+              data-active={direction === "reverse" && !paused}
+              aria-label="تحريك الشريط لليسار"
+              title="تحريك الشريط لليسار"
+              onClick={() => {
+                setDirection("reverse");
+                setPaused(false);
+              }}
             >
               <FaChevronLeft aria-hidden="true" focusable="false" />
             </button>
@@ -400,19 +418,46 @@ export default function HotOffers({ offers = DEFAULT_OFFERS }: { offers?: Offer[
           ))}
         </div>
 
-        {/* الكروت */}
+        {/* شريط الكروت المتحرك (بنفس الكروت وارتفاعها تماماً) */}
         {visible.length > 0 ? (
-          <ul
-            ref={trackRef}
-            className="wj-of-track"
-            onScroll={measure}
-            tabIndex={0}
-            aria-label="قائمة العروض والطروحات"
+          <div
+            className="wj-of-marquee"
+            data-paused={paused}
+            aria-label="شريط العروض والطروحات المتحرك"
           >
-            {visible.map((o) => (
-              <OfferCard key={o.id} o={o} now={now} />
-            ))}
-          </ul>
+            <div
+              key={filter}
+              className="wj-of-marquee-track"
+              style={vars({
+                "--dur": `${durationSec}s`,
+                "--dir": direction,
+              })}
+            >
+              {/* المجموعة الأساسية */}
+              <ul className="wj-of-marquee-set">
+                {marqueeSet.map((item) => (
+                  <OfferCard
+                    key={`a-${item.key}`}
+                    o={item.offer}
+                    now={now}
+                    clone={item.isRepeat}
+                  />
+                ))}
+              </ul>
+
+              {/* النسخة المتصلة للّفة اللانهائية */}
+              <ul className="wj-of-marquee-set wj-of-marquee-clone" aria-hidden="true">
+                {marqueeSet.map((item) => (
+                  <OfferCard
+                    key={`b-${item.key}`}
+                    o={item.offer}
+                    now={now}
+                    clone
+                  />
+                ))}
+              </ul>
+            </div>
+          </div>
         ) : (
           <p className="wj-of-empty">لا توجد عروض من هذا النوع حالياً، تابعنا قريباً.</p>
         )}
@@ -441,7 +486,7 @@ const css = `
   background:radial-gradient(45% 40% at 50% 38%,rgba(212,166,60,.16),transparent 70%)}
 .wj-of-in{max-width:1360px;margin:0 auto;padding:clamp(40px,6vw,72px) clamp(16px,3vw,32px) 0}
 
-/* ---------- الشريط المتحرك ---------- */
+/* ---------- الشريط الإخباري العلوي ---------- */
 .wj-of-ticker{overflow:hidden;border-block:1px solid rgba(255,255,255,.35);color:#1a1204;
   background:linear-gradient(90deg,#b8892a,#f2d48a 50%,#b8892a)}
 .wj-of-tick-track{display:flex;width:max-content;animation:wj-of-mq 45s linear infinite}
@@ -449,7 +494,7 @@ const css = `
 .wj-of-tick-set{display:flex;flex:none}
 .wj-of-tick-set span{display:inline-flex;align-items:center;gap:10px;padding:11px 28px;font-weight:800;font-size:.95rem;white-space:nowrap;
   border-inline-end:1px solid rgba(26,18,4,.25)}
-@keyframes wj-of-mq{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@keyframes wj-of-mq{from{transform:translate3d(0,0,0)}to{transform:translate3d(50%,0,0)}}
 
 /* ---------- العنوان ---------- */
 .wj-of-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:26px}
@@ -460,16 +505,16 @@ const css = `
 .wj-of-title{margin:0 0 12px;font-size:clamp(1.9rem,4vw,3.2rem);font-weight:800;line-height:1.25}
 .wj-of-gold{background:linear-gradient(100deg,#b8892a,#f2d48a 45%,#d4a63c 70%,#f7e3a8);-webkit-background-clip:text;background-clip:text;color:transparent}
 .wj-of-lead{margin:0;max-width:56ch;color:var(--muted);font-size:clamp(.98rem,1.3vw,1.1rem);line-height:1.9}
-.wj-of-ctrl{display:flex;gap:12px}
-.wj-of-arrow{display:grid;place-items:center;width:50px;height:50px;border-radius:14px;border:1px solid rgba(212,166,60,.55);
-  color:var(--gold-light);font-size:1rem;cursor:pointer;
+.wj-of-ctrl{display:flex;gap:10px}
+.wj-of-arrow{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;border:1px solid rgba(212,166,60,.55);
+  color:var(--gold-light);font-size:.95rem;cursor:pointer;
   background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.16),transparent 55%),linear-gradient(145deg,#2c2517,#0c0b08);
   box-shadow:0 1px 0 #8a6a1f,0 2px 0 #7a5d1b,0 3px 0 #6a5017,0 4px 0 #5a4313,0 10px 16px -4px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.2);
-  transition:transform .18s,box-shadow .2s,opacity .2s,color .2s}
-.wj-of-arrow:hover:not(:disabled){transform:translateY(-3px);color:#fff}
-.wj-of-arrow:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #6a5017,0 4px 8px -2px rgba(0,0,0,.7)}
-.wj-of-arrow:disabled{opacity:.35;cursor:default}
-.wj-of-arrow:focus-visible,.wj-of-tab:focus-visible,.wj-of-cta:focus-visible,.wj-of-all:focus-visible,.wj-of-track:focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
+  transition:transform .18s,box-shadow .2s,color .2s,border-color .2s}
+.wj-of-arrow:hover{transform:translateY(-3px);color:#fff}
+.wj-of-arrow:active{transform:translateY(2px);box-shadow:0 1px 0 #6a5017,0 4px 8px -2px rgba(0,0,0,.7)}
+.wj-of-arrow[data-active="true"]{border-color:#f2d48a;color:#fff;box-shadow:0 1px 0 #8a6a1f,0 2px 0 #7a5d1b,0 3px 0 #6a5017,0 4px 0 #5a4313,0 0 18px -2px rgba(212,166,60,.6)}
+.wj-of-arrow:focus-visible,.wj-of-tab:focus-visible,.wj-of-cta:focus-visible,.wj-of-all:focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
 
 /* ---------- الفلاتر ---------- */
 .wj-of-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
@@ -480,14 +525,22 @@ const css = `
   background:linear-gradient(180deg,#f7dc96,#d4a63c 60%,#b8892a);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 0 #7a5d1b,0 8px 16px -6px rgba(212,166,60,.55)}
 
-/* ---------- المسار ---------- */
-.wj-of-track{list-style:none;margin:0;padding:26px 4px 36px;display:flex;gap:20px;overflow-x:auto;
-  scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
-.wj-of-track::-webkit-scrollbar{display:none}
-.wj-of-li{flex:0 0 min(360px,86vw);scroll-snap-align:start;display:flex}
+/* ---------- شريط الكروت المتحرك (Infinite Marquee) ---------- */
+.wj-of-marquee{position:relative;overflow:hidden;padding:26px 0 38px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 3.5%,#000 96.5%,transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0%,#000 3.5%,#000 96.5%,transparent 100%)}
+.wj-of-marquee-track{display:flex;width:max-content;will-change:transform;
+  animation-name:wj-of-mq;animation-duration:var(--dur,30s);animation-timing-function:linear;
+  animation-iteration-count:infinite;animation-direction:var(--dir,normal)}
+.wj-of-marquee:hover .wj-of-marquee-track,
+.wj-of-marquee:focus-within .wj-of-marquee-track,
+.wj-of-marquee[data-paused="true"] .wj-of-marquee-track{animation-play-state:paused}
+
+.wj-of-marquee-set{list-style:none;margin:0;padding:0;padding-inline-end:20px;display:flex;flex:none;align-items:stretch;gap:20px}
+.wj-of-li{flex:0 0 min(360px,86vw);display:flex}
 .wj-of-empty{padding:48px 0;text-align:center;color:var(--muted)}
 
-/* ---------- الكارت ---------- */
+/* ---------- الكارت (نفس التصميم والارتفاع تماماً) ---------- */
 .wj-of-card{--k:#f2d48a;position:relative;display:flex;flex-direction:column;width:100%;border-radius:24px;
   border:1px solid rgba(212,166,60,.4);
   background:linear-gradient(180deg,rgba(40,33,16,.92),rgba(10,9,8,.97));
@@ -570,13 +623,15 @@ const css = `
 
 /* ---------- تجاوب ---------- */
 @media (max-width:640px){
-  .wj-of-ctrl{display:none}
-  .wj-of-track{gap:14px}
+  .wj-of-marquee{-webkit-mask-image:none;mask-image:none}
+  .wj-of-marquee-set{gap:14px;padding-inline-end:14px}
   .wj-of-media{height:180px}
 }
 @media (hover:none){.wj-of-card{transform:none!important}}
 @media (prefers-reduced-motion:reduce){
-  .wj-of-tick-track,.wj-of-card[data-hot="true"],.wj-of-cta::after,.wj-of-eyebrow i{animation:none}
+  .wj-of-tick-track,.wj-of-marquee-track,.wj-of-card[data-hot="true"],.wj-of-cta::after,.wj-of-eyebrow i{animation:none}
+  .wj-of-marquee{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+  .wj-of-marquee-clone{display:none}
   .wj-of-card,.wj-of-img{transition:none}
 }
 `;

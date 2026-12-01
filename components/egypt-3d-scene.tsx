@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { RefObject } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Edges, Environment, Html, Lightformer, Line, Sparkles } from "@react-three/drei";
+import { Edges, Environment, Lightformer, Line, Sparkles } from "@react-three/drei";
 
 /* ------------------------------------------------------------------ */
 /* الأنواع                                                             */
@@ -168,6 +169,14 @@ function EgyptBody() {
     const t = makeTerrain();
     return { geo: g, ...t };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      geo.dispose();
+      bump.dispose();
+      albedo.dispose();
+    };
+  }, [geo, bump, albedo]);
 
   return (
     <group>
@@ -426,20 +435,53 @@ function Pin({
           </mesh>
         </group>
       </group>
-
-      {(active || hovered) && (
-        <Html
-          position={[0, active ? 2.05 : 0.75, 0]}
-          center
-          distanceFactor={10}
-          zIndexRange={[10, 0]}
-          style={{ pointerEvents: "none" }}
-        >
-          <div className="wj-map-tag">{city.name}</div>
-        </Html>
-      )}
     </group>
   );
+}
+
+/* ------------------------------------------------------------------ */
+/* إسقاط مواقع التسميات من 3D إلى HTML عادي (بدون drei Html)           */
+/* ------------------------------------------------------------------ */
+function TagProjector({
+  activePos,
+  hoveredPos,
+  activeRef,
+  hoverRef,
+}: {
+  activePos: [number, number, number] | null;
+  hoveredPos: [number, number, number] | null;
+  activeRef: RefObject<HTMLDivElement | null>;
+  hoverRef: RefObject<HTMLDivElement | null>;
+}) {
+  const { camera, size } = useThree();
+  const vec = useMemo(() => new THREE.Vector3(), []);
+
+  const sync = () => {
+    const place = (el: HTMLDivElement | null, pos: [number, number, number] | null) => {
+      if (!el) return;
+      if (!pos) {
+        el.style.opacity = "0";
+        return;
+      }
+      vec.set(pos[0] * SCALE, pos[1] * SCALE, pos[2] * SCALE).project(camera);
+      if (vec.z > 1) {
+        el.style.opacity = "0";
+        return;
+      }
+      const x = (vec.x * 0.5 + 0.5) * size.width;
+      const y = (-vec.y * 0.5 + 0.5) * size.height;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      el.style.opacity = "1";
+    };
+
+    place(activeRef.current, activePos);
+    place(hoverRef.current, hoveredPos);
+  };
+
+  useFrame(sync);
+  useEffect(sync, [activePos, hoveredPos, size.width, size.height, camera]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -481,6 +523,13 @@ function GroundGlow() {
     g.fillRect(0, 0, 256, 256);
     return new THREE.CanvasTexture(c);
   }, []);
+
+  useEffect(() => {
+    return () => {
+      tex.dispose();
+    };
+  }, [tex]);
+
   return (
     <mesh rotation-x={-Math.PI / 2} position={[0, -0.12, 0]}>
       <planeGeometry args={[14, 14]} />
@@ -500,12 +549,28 @@ function GroundGlow() {
 /* ------------------------------------------------------------------ */
 export default function Egypt3DScene({ cities, activeId, onSelect, paused, reduced }: Props) {
   const [hover, setHover] = useState<string | null>(null);
+  const activeTagRef = useRef<HTMLDivElement | null>(null);
+  const hoverTagRef = useRef<HTMLDivElement | null>(null);
 
-  const positions = useMemo(
-    () => cities.map((c) => to3(c.lon, c.lat)),
-    [cities]
-  );
+  const positions = useMemo(() => cities.map((c) => to3(c.lon, c.lat)), [cities]);
   const activeIndex = Math.max(0, cities.findIndex((c) => c.id === activeId));
+  const activeCity = cities[activeIndex] ?? null;
+
+  const activePos = useMemo<[number, number, number] | null>(() => {
+    const p = positions[activeIndex];
+    return p ? [p[0], p[1] + 2.05, p[2]] : null;
+  }, [positions, activeIndex]);
+
+  const hoveredIndex = hover ? cities.findIndex((c) => c.id === hover) : -1;
+  const showHoverTag = hoveredIndex >= 0 && hover !== activeId;
+  const hoveredCity = showHoverTag ? cities[hoveredIndex] : null;
+
+  const hoveredPos = useMemo<[number, number, number] | null>(() => {
+    if (!showHoverTag) return null;
+    const p = positions[hoveredIndex];
+    return p ? [p[0], p[1] + 0.75, p[2]] : null;
+  }, [showHoverTag, positions, hoveredIndex]);
+
   const target = useMemo(() => {
     const p = positions[activeIndex] ?? [0, 0, 0];
     return new THREE.Vector3(p[0] * SCALE, 0, p[2] * SCALE);
@@ -519,57 +584,96 @@ export default function Egypt3DScene({ cities, activeId, onSelect, paused, reduc
   }, [hover]);
 
   return (
-    <Canvas
-      dpr={[1, 1.75]}
-      camera={{ position: [0, 8, 8], fov: 32 }}
-      frameloop={paused ? "never" : "always"}
-      gl={{ antialias: true, powerPreference: "high-performance" }}
-      style={{ background: "transparent" }}
-    >
-      <Environment resolution={256}>
-        <group rotation={[0, 0.6, 0]}>
-          <Lightformer form="rect" intensity={4} position={[0, 6, -4]} scale={[12, 3, 1]} color="#ffffff" />
-          <Lightformer form="rect" intensity={3} position={[-6, 2, 3]} rotation-y={Math.PI / 2} scale={[8, 4, 1]} color="#ffd9a0" />
-          <Lightformer form="rect" intensity={2.5} position={[6, 2, 3]} rotation-y={-Math.PI / 2} scale={[8, 4, 1]} color="#ffe8c2" />
-          <Lightformer form="ring" intensity={2} position={[0, 3, 8]} scale={4} color="#ffffff" />
+    <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}>
+      <Canvas
+        dpr={[1, 1.75]}
+        camera={{ position: [0, 8, 8], fov: 32 }}
+        frameloop={paused ? "never" : "always"}
+        gl={{ antialias: true, powerPreference: "high-performance" }}
+        style={{ background: "transparent" }}
+      >
+        <Environment resolution={256}>
+          <group rotation={[0, 0.6, 0]}>
+            <Lightformer form="rect" intensity={4} position={[0, 6, -4]} scale={[12, 3, 1]} color="#ffffff" />
+            <Lightformer form="rect" intensity={3} position={[-6, 2, 3]} rotation-y={Math.PI / 2} scale={[8, 4, 1]} color="#ffd9a0" />
+            <Lightformer form="rect" intensity={2.5} position={[6, 2, 3]} rotation-y={-Math.PI / 2} scale={[8, 4, 1]} color="#ffe8c2" />
+            <Lightformer form="ring" intensity={2} position={[0, 3, 8]} scale={4} color="#ffffff" />
+          </group>
+        </Environment>
+
+        <ambientLight intensity={0.25} />
+        <directionalLight position={[-6, 10, 6]} intensity={2.2} color="#ffe3a8" />
+        <spotLight position={[6, 9, -4]} angle={0.5} penumbra={1} intensity={120} color={GOLD} />
+
+        <GroundGlow />
+
+        <group scale={SCALE}>
+          <EgyptBody />
+          <Nile animate={!reduced} />
+          {cities.map((c, i) => (
+            <Pin
+              key={c.id}
+              city={c}
+              pos={positions[i]}
+              index={i}
+              active={c.id === activeId}
+              hovered={hover === c.id}
+              reduced={reduced}
+              onSelect={onSelect}
+              onHover={setHover}
+            />
+          ))}
         </group>
-      </Environment>
 
-      <ambientLight intensity={0.25} />
-      <directionalLight position={[-6, 10, 6]} intensity={2.2} color="#ffe3a8" />
-      <spotLight position={[6, 9, -4]} angle={0.5} penumbra={1} intensity={120} color={GOLD} />
+        <Sparkles
+          count={reduced ? 0 : 60}
+          scale={[10, 4, 9]}
+          position={[0, 1.5, 0]}
+          size={2}
+          speed={0.25}
+          opacity={0.7}
+          color={GOLD_LIGHT}
+        />
 
-      <GroundGlow />
+        <Rig target={target} reduced={reduced} />
+        <TagProjector
+          activePos={activePos}
+          hoveredPos={hoveredPos}
+          activeRef={activeTagRef}
+          hoverRef={hoverTagRef}
+        />
+      </Canvas>
 
-      <group scale={SCALE}>
-        <EgyptBody />
-        <Nile animate={!reduced} />
-        {cities.map((c, i) => (
-          <Pin
-            key={c.id}
-            city={c}
-            pos={positions[i]}
-            index={i}
-            active={c.id === activeId}
-            hovered={hover === c.id}
-            reduced={reduced}
-            onSelect={onSelect}
-            onHover={setHover}
-          />
-        ))}
-      </group>
+      {/* تسميات المدن كطبقة HTML عادية — بدون أي تعارض مع React 19 */}
+      <div
+        ref={activeTagRef}
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          zIndex: 10,
+          pointerEvents: "none",
+          opacity: 0,
+          willChange: "transform",
+        }}
+      >
+        {activeCity && <div className="wj-map-tag">{activeCity.name}</div>}
+      </div>
 
-      <Sparkles
-        count={reduced ? 0 : 60}
-        scale={[10, 4, 9]}
-        position={[0, 1.5, 0]}
-        size={2}
-        speed={0.25}
-        opacity={0.7}
-        color={GOLD_LIGHT}
-      />
-
-      <Rig target={target} reduced={reduced} />
-    </Canvas>
+      <div
+        ref={hoverTagRef}
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          zIndex: 11,
+          pointerEvents: "none",
+          opacity: 0,
+          willChange: "transform",
+        }}
+      >
+        {hoveredCity && <div className="wj-map-tag">{hoveredCity.name}</div>}
+      </div>
+    </div>
   );
 }

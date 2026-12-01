@@ -8,8 +8,8 @@ import { Reem_Kufi, Tajawal } from "next/font/google";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import type { IconType } from "react-icons";
 import {
+  FaEnvelope,
   FaFacebookF,
-  FaYoutube,
   FaInstagram,
   FaTiktok,
   FaWhatsapp,
@@ -24,24 +24,46 @@ const tajawal = Tajawal({
 });
 
 /* ------------------------------------------------------------------ */
-/* إعدادات الموقع                                                      */
+/* إعدادات الموقع وبيانات التواصل                                      */
 /* ------------------------------------------------------------------ */
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://your-domain.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://wajiharealestate.com";
 const SITE_NAME = "واجهة للتسويق العقاري";
 const SITE_NAME_EN = "Wajiha Real Estate";
 const LOGO_ALT = `شعار ${SITE_NAME} - ${SITE_NAME_EN}`;
+const CONTACT_EMAIL = "ahmedwebsite962@gmail.com";
 
-/* العناصر + السلج (slug) بتاع كل صفحة – هتعمل لكل واحدة page.jsx في app/<slug> */
+/* ⚠️ حط رقمين الواتساب الحقيقيين هنا بصيغة دولية بدون + أو مسافات (مثال: 201012345678) */
+const WHATSAPP_MSG = encodeURIComponent(
+  "مرحباً فريق واجهة للتسويق العقاري، أرغب في الاستفسار عن أحدث المشاريع المتاحة."
+);
+
+const WHATSAPP_LINES = [
+  {
+    id: "sales-1",
+    label: "مستشار المبيعات — الخط الأول",
+    sub: "تواصل فوري عبر واتساب",
+    number: "201000000001", // ← استبدل بالرقم الأول
+    title: "تواصل عبر واتساب مع مستشار المبيعات الأول - واجهة للتسويق العقاري",
+  },
+  {
+    id: "sales-2",
+    label: "مستشار المبيعات — الخط الثاني",
+    sub: "تواصل فوري عبر واتساب",
+    number: "201000000002", // ← استبدل بالرقم الثاني
+    title: "تواصل عبر واتساب مع مستشار المبيعات الثاني - واجهة للتسويق العقاري",
+  },
+];
+
+/* العناصر + السلج (slug) بتاع كل صفحة */
 const NAV = [
   { label: "الرئيسية", slug: "", title: "الصفحة الرئيسية - واجهة للتسويق العقاري" },
-  { label: "المناطق", slug: "areas", title: "تصفح المناطق العقارية" },
-  { label: "المطورين", slug: "developers", title: "المطورون العقاريون ومشروعاتهم" },
+  { label: "المناطق", slug: "areas", title: "تصفح المناطق العقارية - واجهة للتسويق العقاري" },
+  { label: "المطورين", slug: "developers", title: "المطورون العقاريون ومشروعاتهم - واجهة" },
   { label: "من نحن", slug: "about", title: "تعرّف على واجهة للتسويق العقاري" },
-  { label: "اتصل بنا", slug: "contact", title: "تواصل مع فريق واجهة العقاري" },
-  { label: "سياسة الخصوصية", slug: "privacy-policy", title: "سياسة الخصوصية" },
+  { label: "اتصل بنا", slug: "contact", title: "تواصل مع فريق واجهة للتسويق العقاري" },
+  { label: "سياسة الخصوصية", slug: "privacy-policy", title: "سياسة الخصوصية - واجهة للتسويق العقاري" },
 ].map((n) => ({ ...n, href: `/${n.slug}` }));
 
-/* السوشيال ميديا – حط الرابط الحقيقي مكان YOUR_... */
 type SocialItem = {
   key: string;
   Icon: IconType;
@@ -49,17 +71,49 @@ type SocialItem = {
   label: string;
   title: string;
   brand: string;
+  external?: boolean;
 };
 
 /* بيسمح بتمرير CSS variables في style من غير أخطاء TypeScript */
 const vars = (o: Record<string, string | number>) => o as CSSProperties;
 
 const SOCIALS: SocialItem[] = [
-  { key: "facebook", Icon: FaFacebookF, href: "https://facebook.com/YOUR_PAGE", label: "فيسبوك", title: "تابعنا على فيسبوك", brand: "#1877f2" },
-  { key: "youtube", Icon: FaYoutube, href: "https://youtube.com/@YOUR_CHANNEL", label: "يوتيوب", title: "اشترك في قناتنا على يوتيوب", brand: "#ff1a1a" },
-  { key: "instagram", Icon: FaInstagram, href: "https://instagram.com/YOUR_ACCOUNT", label: "إنستجرام", title: "تابعنا على إنستجرام", brand: "#e1306c" },
-  { key: "tiktok", Icon: FaTiktok, href: "https://tiktok.com/@YOUR_ACCOUNT", label: "تيك توك", title: "تابعنا على تيك توك", brand: "#25f4ee" },
-  { key: "whatsapp", Icon: FaWhatsapp, href: "https://wa.me/YOUR_NUMBER", label: "واتساب", title: "تواصل معنا عبر واتساب", brand: "#25d366" },
+  {
+    key: "facebook",
+    Icon: FaFacebookF,
+    href: "https://www.facebook.com/profile.php?id=61591062786205",
+    label: "فيسبوك",
+    title: "تابع واجهة للتسويق العقاري على فيسبوك",
+    brand: "#1877f2",
+    external: true,
+  },
+  {
+    key: "instagram",
+    Icon: FaInstagram,
+    href: "https://www.instagram.com/wajiha.for.real.estate/",
+    label: "إنستجرام",
+    title: "تابع واجهة للتسويق العقاري على إنستجرام",
+    brand: "#d4a63c",
+    external: true,
+  },
+  {
+    key: "tiktok",
+    Icon: FaTiktok,
+    href: "https://www.tiktok.com/@wajiha.real.estate",
+    label: "تيك توك",
+    title: "تابع واجهة للتسويق العقاري على تيك توك",
+    brand: "#25f4ee",
+    external: true,
+  },
+  {
+    key: "email",
+    Icon: FaEnvelope,
+    href: `mailto:${CONTACT_EMAIL}`,
+    label: "البريد الإلكتروني",
+    title: "راسل واجهة للتسويق العقاري عبر البريد الإلكتروني",
+    brand: "#38bdf8",
+    external: false,
+  },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -87,8 +141,8 @@ function Social({ s }: { s: SocialItem }) {
   return (
     <a
       href={s.href}
-      target="_blank"
-      rel="noopener noreferrer me"
+      target={s.external ? "_blank" : undefined}
+      rel={s.external ? "noopener noreferrer me" : undefined}
       aria-label={s.title}
       title={s.title}
       className="wj-3d"
@@ -103,19 +157,87 @@ function Social({ s }: { s: SocialItem }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* قائمة الواتساب المنسدلة (دون إظهار الأرقام)                          */
+/* ------------------------------------------------------------------ */
+function WhatsAppMenu({
+  open,
+  onToggle,
+  onSelect,
+  placement = "down",
+  containerRef,
+}: {
+  open: boolean;
+  onToggle: () => void;
+  onSelect: () => void;
+  placement?: "down" | "up";
+  containerRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  return (
+    <div className="wj-wa-wrap" ref={containerRef} data-open={open} data-place={placement}>
+      <button
+        type="button"
+        className="wj-3d"
+        style={vars({ "--brand": "#25d366" })}
+        aria-label="تواصل معنا عبر واتساب - اختر خط المبيعات"
+        title="تواصل معنا عبر واتساب - اختر خط المبيعات"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={onToggle}
+        onPointerMove={tiltMove}
+        onPointerLeave={tiltReset}
+      >
+        <FaWhatsapp aria-hidden="true" focusable="false" />
+        <span className="wj-sr">واتساب</span>
+      </button>
+
+      <div className="wj-wa-pop" role="menu" aria-label="اختر خط واتساب للتواصل">
+        <p className="wj-wa-head">اختر مستشار واتساب</p>
+        {WHATSAPP_LINES.map((line) => (
+          <a
+            key={line.id}
+            role="menuitem"
+            href={`https://wa.me/${line.number}?text=${WHATSAPP_MSG}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={line.title}
+            aria-label={line.title}
+            className="wj-wa-item"
+            onClick={onSelect}
+          >
+            <span className="wj-wa-ico" aria-hidden="true">
+              <FaWhatsapp focusable="false" />
+            </span>
+            <span className="wj-wa-txt">
+              <strong>{line.label}</strong>
+              <small>{line.sub}</small>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* الهيدر                                                              */
 /* ------------------------------------------------------------------ */
 export default function Header() {
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
+  const [waDesktopOpen, setWaDesktopOpen] = useState(false);
+  const [waMobileOpen, setWaMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
   const burgerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const waDesktopRef = useRef<HTMLDivElement>(null);
+  const waMobileRef = useRef<HTMLDivElement>(null);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   const close = useCallback(() => {
     setOpen(false);
+    setWaMobileOpen(false);
     burgerRef.current?.focus();
   }, []);
 
@@ -127,7 +249,33 @@ export default function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  /* قفل السكرول + Escape + تركيز */
+  /* إغلاق قائمة الواتساب عند الضغط خارجها أو الضغط على Escape */
+  useEffect(() => {
+    if (!waDesktopOpen && !waMobileOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (waDesktopOpen && waDesktopRef.current && !waDesktopRef.current.contains(target)) {
+        setWaDesktopOpen(false);
+      }
+      if (waMobileOpen && waMobileRef.current && !waMobileRef.current.contains(target)) {
+        setWaMobileOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setWaDesktopOpen(false);
+        setWaMobileOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [waDesktopOpen, waMobileOpen]);
+
+  /* قفل السكرول + Escape + تركيز للقائمة الجانبية */
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -143,14 +291,20 @@ export default function Header() {
     };
   }, [open, close]);
 
-  /* اقفل القائمة لما الصفحة تتغير أو الشاشة تكبر */
+  /* اقفل القوائم لما الصفحة تتغير أو الشاشة تكبر */
   useEffect(() => {
     setOpen(false);
+    setWaDesktopOpen(false);
+    setWaMobileOpen(false);
   }, [pathname]);
+
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1180px)");
     const fn = (e: MediaQueryListEvent) => {
-      if (e.matches) setOpen(false);
+      if (e.matches) {
+        setOpen(false);
+        setWaMobileOpen(false);
+      }
     };
     mq.addEventListener("change", fn);
     return () => mq.removeEventListener("change", fn);
@@ -166,9 +320,10 @@ export default function Header() {
         name: SITE_NAME,
         alternateName: SITE_NAME_EN,
         url: SITE_URL,
+        email: CONTACT_EMAIL,
         logo: `${SITE_URL}/logo.jpeg`,
         image: `${SITE_URL}/logo.jpeg`,
-        sameAs: SOCIALS.filter((s) => !/YOUR_/.test(s.href)).map((s) => s.href),
+        sameAs: SOCIALS.filter((s) => s.external).map((s) => s.href),
       },
       ...NAV.map((n) => ({
         "@type": "SiteNavigationElement",
@@ -217,7 +372,12 @@ export default function Header() {
           </Link>
 
           {/* القائمة (ديسكتوب) */}
-          <nav className="wj-nav" aria-label="القائمة الرئيسية" itemScope itemType="https://schema.org/SiteNavigationElement">
+          <nav
+            className="wj-nav"
+            aria-label="القائمة الرئيسية"
+            itemScope
+            itemType="https://schema.org/SiteNavigationElement"
+          >
             <ul>
               {NAV.map((n) => (
                 <li key={n.href}>
@@ -235,11 +395,18 @@ export default function Header() {
             </ul>
           </nav>
 
-          {/* السوشيال (ديسكتوب) */}
-          <div className="wj-socials" aria-label="حساباتنا على مواقع التواصل">
+          {/* السوشيال + قائمة الواتساب (ديسكتوب) */}
+          <div className="wj-socials" aria-label="حساباتنا وقنوات التواصل">
             {SOCIALS.map((s) => (
               <Social key={s.key} s={s} />
             ))}
+            <WhatsAppMenu
+              open={waDesktopOpen}
+              onToggle={() => setWaDesktopOpen((v) => !v)}
+              onSelect={() => setWaDesktopOpen(false)}
+              placement="down"
+              containerRef={waDesktopRef}
+            />
           </div>
 
           {/* زر القائمة (موبايل) */}
@@ -316,6 +483,16 @@ export default function Header() {
           {SOCIALS.map((s) => (
             <Social key={s.key} s={s} />
           ))}
+          <WhatsAppMenu
+            open={waMobileOpen}
+            onToggle={() => setWaMobileOpen((v) => !v)}
+            onSelect={() => {
+              setWaMobileOpen(false);
+              setOpen(false);
+            }}
+            placement="up"
+            containerRef={waMobileRef}
+          />
         </div>
       </aside>
     </>
@@ -380,7 +557,7 @@ const css = `
   box-shadow:0 1px 0 #8a6a1f,0 2px 0 #7a5d1b,0 3px 0 #6a5017,0 4px 0 #5a4313,
     0 10px 16px -4px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -8px 12px rgba(0,0,0,.45)}
 .wj-3d svg{transform:translateZ(16px);filter:drop-shadow(0 3px 3px rgba(0,0,0,.7));transition:transform .25s}
-.wj-3d:hover{--lift:-4px;color:#fff;border-color:var(--brand);
+.wj-3d:hover,.wj-wa-wrap[data-open="true"] .wj-3d{--lift:-4px;color:#fff;border-color:var(--brand);
   background:
     radial-gradient(circle at var(--gx,30%) var(--gy,18%),rgba(255,255,255,.22),transparent 55%),
     radial-gradient(circle at 50% 130%,color-mix(in srgb,var(--brand) 70%,transparent),transparent 70%),
@@ -391,6 +568,32 @@ const css = `
 .wj-3d:active{--lift:0px;
   box-shadow:0 1px 0 #6a5017,0 4px 8px -2px rgba(0,0,0,.7),inset 0 -6px 10px rgba(0,0,0,.5)}
 .wj-3d:focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
+
+/* ---------- قائمة الواتساب المنسدلة ---------- */
+.wj-wa-wrap{position:relative;display:inline-flex}
+.wj-wa-pop{position:absolute;inset-inline-end:0;z-index:80;width:248px;padding:10px;border-radius:16px;
+  border:1px solid rgba(212,166,60,.48);
+  background:linear-gradient(160deg,rgba(28,23,13,.98),rgba(8,9,12,.98));
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  box-shadow:0 18px 40px -10px rgba(0,0,0,.92),0 0 24px -8px rgba(37,211,102,.32),inset 0 1px 0 rgba(255,255,255,.12);
+  display:grid;gap:6px;opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .22s ease,transform .24s cubic-bezier(.22,1,.36,1),visibility .22s}
+.wj-wa-wrap[data-place="down"] .wj-wa-pop{top:calc(100% + 12px);transform:translateY(-8px) scale(.97)}
+.wj-wa-wrap[data-place="up"] .wj-wa-pop{bottom:calc(100% + 12px);transform:translateY(8px) scale(.97)}
+.wj-wa-wrap[data-open="true"] .wj-wa-pop{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1)}
+
+.wj-wa-head{margin:0;padding:4px 8px 8px;border-bottom:1px solid rgba(212,166,60,.22);
+  font-size:.78rem;font-weight:700;color:var(--gold-light);text-align:right}
+.wj-wa-item{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);
+  color:#fff;text-decoration:none;transition:background .2s,border-color .2s,transform .18s}
+.wj-wa-item:hover{background:rgba(37,211,102,.14);border-color:rgba(37,211,102,.5);transform:translateX(-2px)}
+.wj-wa-item:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
+.wj-wa-ico{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  font-size:1rem;color:#86efac;background:rgba(37,211,102,.18);border:1px solid rgba(37,211,102,.4)}
+.wj-wa-txt{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:right}
+.wj-wa-txt strong{font-size:.86rem;font-weight:700;color:#fff;line-height:1.3}
+.wj-wa-txt small{font-size:.73rem;color:#b4b4bd}
 
 /* ---------- زر الهامبرجر ---------- */
 .wj-bars{position:relative;width:20px;height:14px;transform:translateZ(14px)}
@@ -435,6 +638,8 @@ const css = `
 .wj-drawer li a:focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
 .wj-drawer-soc{margin-top:auto;padding-top:32px;display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
 .wj-drawer-soc .wj-3d{--s:52px}
+.wj-drawer-soc .wj-wa-pop{inset-inline-end:auto;left:50%;transform:translate(-50%,8px) scale(.97)}
+.wj-drawer-soc .wj-wa-wrap[data-open="true"] .wj-wa-pop{transform:translate(-50%,0) scale(1)}
 
 /* ---------- ديسكتوب ---------- */
 @media (min-width:1180px){
@@ -447,6 +652,6 @@ const css = `
   .wj-hd-in{gap:12px}
 }
 @media (prefers-reduced-motion:reduce){
-  .wj-hd *,.wj-drawer,.wj-drawer *,.wj-backdrop{transition:none!important}
+  .wj-hd *,.wj-drawer,.wj-drawer *,.wj-backdrop,.wj-wa-pop{transition:none!important}
 }
 `;

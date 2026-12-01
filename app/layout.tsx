@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cairo } from "next/font/google";
 import Header from "@/components/header";
+import Footer from "@/components/Footer";
 import "./globals.css";
 
 const cairo = Cairo({
@@ -26,6 +27,7 @@ export default function RootLayout({
       <body className="font-[family-name:var(--font-cairo)] bg-[#0b0d10] text-white antialiased selection:bg-[#d4af37]/30 selection:text-[#f6e2a1]">
         <Header />
         {children}
+        <Footer />
       </body>
     </html>
   );
