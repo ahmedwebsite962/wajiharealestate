@@ -263,4 +263,49 @@ const css = `
   background:linear-gradient(180deg,#f7dc96,#d4a63c)}
 .wj-rt-html td{padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);color:#e4e4ec}
 .wj-rt-html tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+
+/* إبقاء الصور صافية 100% ونقل الشريط التعريفي تحتها في مقالات المشاريع */
+.wj-rt .wj-rt-html .m9c-frame,
+.wj-rt .wj-rt-html .emc-frame-3d{
+  display:flex !important;
+  flex-direction:column !important;
+  align-self:start !important;
+  margin:0 !important;
+}
+.wj-rt .wj-rt-html .m9c-frame img,
+.wj-rt .wj-rt-html .emc-frame-3d img{
+  margin:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+}
+.wj-rt .wj-rt-html .m9c-cap,
+.wj-rt .wj-rt-html .emc-frame-cap{
+  position:relative !important;
+  z-index:2 !important;
+  inset:auto !important;
+  border:0 !important;
+  border-top:1px solid rgba(212,166,60,.28) !important;
+  border-radius:0 !important;
+  background:#0d1118 !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  padding:11px 15px !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  gap:3px !important;
+  line-height:1.5 !important;
+}
+.wj-rt .wj-rt-html .m9c-cap strong,
+.wj-rt .wj-rt-html .emc-frame-cap strong{
+  font-size:.86rem !important;
+  line-height:1.45 !important;
+  color:#f7de94 !important;
+}
+.wj-rt .wj-rt-html .m9c-cap span,
+.wj-rt .wj-rt-html .emc-frame-cap span{
+  font-size:.77rem !important;
+  line-height:1.45 !important;
+  color:#aeb6c7 !important;
+}
 `;

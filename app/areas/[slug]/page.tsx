@@ -180,7 +180,7 @@ export default async function AreaDetailPage({
             alt={area.coverImage?.alt || `صورة مدينة ${area.name}`}
             title={`مشاريع ${area.name}`}
             fill
-            priority
+            preload
             sizes="100vw"
             className="wj-ar-bg"
           />

@@ -99,3 +99,31 @@ export const PROJECT_BY_SLUG_QUERY = groq`
     "developer": developer->{ name, "slug": slug.current, logo, summary }
   }
 `;
+/* الصفحة الرئيسية: كل مدينة + أحدث مشاريعها (شريط الأخبار) */
+export const HOME_AREAS_PROJECTS_QUERY = groq`
+  *[_type == "area" && defined(slug.current)] | order(name asc) {
+    _id,
+    name,
+    nameEn,
+    "slug": slug.current,
+    tagline,
+    "projects": *[_type == "project" && area._ref == ^._id && defined(slug.current)] | order(_createdAt desc)[0...12] {
+      _id,
+      title,
+      "slug": slug.current,
+      unitCategories,
+      mainImage,
+      "startingPrice": pricing.startingPrice,
+      "priceDisplay": pricing.priceDisplay,
+      "deliveryStatus": pricing.deliveryStatus,
+      "developer": developer->name
+    }
+  }
+`;
+
+/* خريطة الموقع */
+export const SITEMAP_QUERY = groq`{
+  "areas": *[_type == "area" && defined(slug.current)]{ "slug": slug.current, _updatedAt },
+  "projects": *[_type == "project" && defined(slug.current)]{ "slug": slug.current, _updatedAt },
+  "developers": *[_type == "developer" && defined(slug.current)]{ "slug": slug.current, _updatedAt }
+}`;

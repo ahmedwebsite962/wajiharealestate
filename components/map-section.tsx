@@ -78,6 +78,8 @@ export default function MapSection({ cities = DEFAULT_CITIES }: { cities?: MapCi
   const reduce = useReducedMotion();
   const [activeId, setActiveId] = useState(cities[0].id);
   const [visible, setVisible] = useState(false);
+  /* three.js تقيل (~280KB) — مبيتحملش غير لما الزائر يقرّب من الخريطة */
+  const [load3d, setLoad3d] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
 
   const active = cities.find((c) => c.id === activeId) ?? cities[0];
@@ -92,7 +94,20 @@ export default function MapSection({ cities = DEFAULT_CITIES }: { cities?: MapCi
     if (!el) return;
     const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.05 });
     io.observe(el);
-    return () => io.disconnect();
+    const near = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setLoad3d(true);
+          near.disconnect();
+        }
+      },
+      { rootMargin: "400px 0px" }
+    );
+    near.observe(el);
+    return () => {
+      io.disconnect();
+      near.disconnect();
+    };
   }, []);
 
   return (
@@ -177,7 +192,7 @@ export default function MapSection({ cities = DEFAULT_CITIES }: { cities?: MapCi
                   <Link
                     href={`/areas/${active.id}`}
                     className="wj-map-btn wj-map-btn-gold"
-                    title={`عرض مشروعات ${active.name}`}
+                    title={`مشاريع وكمبوندات ${active.name}`}
                     aria-label={`عرض مشروعات ${active.name}`}
                   >
                     عرض المشاريع
@@ -195,13 +210,17 @@ export default function MapSection({ cities = DEFAULT_CITIES }: { cities?: MapCi
             role="img"
             aria-label="خريطة ثلاثية الأبعاد لمصر تعرض مواقع مشروعات واجهة للتسويق العقاري"
           >
-            <Scene
-              cities={sceneCities}
-              activeId={activeId}
-              onSelect={setActiveId}
-              paused={!visible}
-              reduced={!!reduce}
-            />
+            {load3d ? (
+              <Scene
+                cities={sceneCities}
+                activeId={activeId}
+                onSelect={setActiveId}
+                paused={!visible}
+                reduced={!!reduce}
+              />
+            ) : (
+              <div className="wj-map-loading" aria-hidden="true" />
+            )}
             <span className="wj-map-vig" aria-hidden="true" />
             <p className="wj-map-hint" aria-hidden="true">
               حرّك الماوس لتغيير الزاوية · اضغط على أي دبوس

@@ -32,7 +32,7 @@ const SITE_NAME_EN = "Wajiha Real Estate";
 const LOGO_ALT = `شعار ${SITE_NAME} - ${SITE_NAME_EN}`;
 const CONTACT_EMAIL = "ahmedwebsite962@gmail.com";
 
-/* ⚠️ حط رقمين الواتساب الحقيقيين هنا بصيغة دولية بدون + أو مسافات (مثال: 201012345678) */
+/* رقم الواتساب بصيغة دولية بدون + أو مسافات */
 const WHATSAPP_MSG = encodeURIComponent(
   "مرحباً فريق واجهة للتسويق العقاري، أرغب في الاستفسار عن أحدث المشاريع المتاحة."
 );
@@ -40,17 +40,10 @@ const WHATSAPP_MSG = encodeURIComponent(
 const WHATSAPP_LINES = [
   {
     id: "sales-1",
-    label: "مستشار المبيعات — الخط الأول",
+    label: "مستشار المبيعات",
     sub: "تواصل فوري عبر واتساب",
-    number: "201000000001", // ← استبدل بالرقم الأول
+    number: "201063077976",
     title: "تواصل عبر واتساب مع مستشار المبيعات الأول - واجهة للتسويق العقاري",
-  },
-  {
-    id: "sales-2",
-    label: "مستشار المبيعات — الخط الثاني",
-    sub: "تواصل فوري عبر واتساب",
-    number: "201000000002", // ← استبدل بالرقم الثاني
-    title: "تواصل عبر واتساب مع مستشار المبيعات الثاني - واجهة للتسويق العقاري",
   },
 ];
 
@@ -366,7 +359,7 @@ export default function Header() {
               title={LOGO_ALT}
               width={240}
               height={100}
-              priority
+              preload
               style={{ width: "auto", height: "100%" }}
             />
           </Link>

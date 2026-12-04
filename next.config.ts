@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    /* الـ CSS صغير (~2KB) فبيتحط جوه الـ HTML بدل ما يبقى request بيوقف الرسم */
+    inlineCss: true,
+    optimizePackageImports: ["react-icons", "framer-motion", "@react-three/drei"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [360, 480, 640, 750, 828, 1080, 1200],

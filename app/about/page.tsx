@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import AboutPage from "@/components/about-page";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://your-domain.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://wajiharealestate.com";
 
 export const metadata: Metadata = {
   title: "من نحن | واجهة للتسويق العقاري - وسيط عقاري موثوق للمدن الجديدة",

@@ -4,8 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FormEvent, PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { animate, motion, useInView, useReducedMotion } from "framer-motion";
-import type { Variants } from "framer-motion";
 import type { IconType } from "react-icons";
 import { FaCity, FaBuilding, FaUmbrellaBeach, FaSearch } from "react-icons/fa";
 
@@ -59,70 +57,86 @@ const vars = (o: Record<string, string | number>) => o as CSSProperties;
 /* ------------------------------------------------------------------ */
 function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
-  const reduce = useReducedMotion();
 
   useEffect(() => {
-    if (!inView || !ref.current) return;
     const el = ref.current;
-    if (reduce) {
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       el.textContent = `${to.toLocaleString("en-US")}${suffix}`;
       return;
     }
-    const controls = animate(0, to, {
-      duration: 2,
-      ease: "easeOut",
-      onUpdate: (v) => {
-        el.textContent = `${Math.round(v).toLocaleString("en-US")}${suffix}`;
-      },
+    let raf = 0;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const p = Math.min(1, (now - t0) / 2000);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = `${Math.round(to * eased).toLocaleString("en-US")}${suffix}`;
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
     });
-    return () => controls.stop();
-  }, [inView, to, suffix, reduce]);
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [to, suffix]);
 
   return <span ref={ref}>0{suffix}</span>;
 }
-
-/* ------------------------------------------------------------------ */
-/* حركة الدخول                                                         */
-/* ------------------------------------------------------------------ */
-const container: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.13, delayChildren: 0.2 } },
-};
-const item: Variants = {
-  hidden: { opacity: 0, y: 26 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] } },
-};
 
 /* ------------------------------------------------------------------ */
 /* الهيرو                                                              */
 /* ------------------------------------------------------------------ */
 export default function Hero() {
   const router = useRouter();
-  const reduce = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
+  const [videoSrc, setVideoSrc] = useState<string | undefined>(undefined);
 
   const [category, setCategory] = useState("residential");
   const [area, setArea] = useState("");
   const [unit, setUnit] = useState("");
   const [budget, setBudget] = useState("");
 
+  /* الفيديو (7 ميجا) مبيبدأش تحميل غير بعد ما الصفحة تخلص،
+     عشان ما ينافسش العنوان والخطوط على النت (ده كان سبب بطء الـ LCP) */
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+
+    type IdleWin = Window & {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const w = window as IdleWin;
+    let idleId: number | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const start = () => {
+      if (w.requestIdleCallback) idleId = w.requestIdleCallback(() => setVideoSrc(VIDEO_SRC), { timeout: 2500 });
+      else timer = setTimeout(() => setVideoSrc(VIDEO_SRC), 1200);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      window.removeEventListener("load", start);
+      if (timer) clearTimeout(timer);
+      if (idleId !== undefined) w.cancelIdleCallback?.(idleId);
+    };
+  }, []);
+
   /* تشغيل الفيديو + إيقافه لما الهيرو يخرج من الشاشة (توفير أداء) */
   useEffect(() => {
     const v = videoRef.current;
     const section = sectionRef.current;
-    if (!v || !section) return;
+    if (!v || !section || !videoSrc) return;
 
     v.muted = true;
-    if (v.readyState >= 2) setReady(true);
-
-    if (reduce) {
-      v.pause();
-      return;
-    }
-
     const play = () => {
       v.play().catch(() => {});
     };
@@ -134,7 +148,7 @@ export default function Hero() {
     );
     io.observe(section);
     return () => io.disconnect();
-  }, [reduce]);
+  }, [videoSrc]);
 
   const onSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -148,7 +162,8 @@ export default function Hero() {
 
   /* ميلان الكروت 3D مع الماوس */
   const stageMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || reduce) return;
+    if (e.pointerType !== "mouse") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = e.currentTarget;
     const r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width;
@@ -171,17 +186,15 @@ export default function Hero() {
           ref={videoRef}
           className="wj-video"
           data-ready={ready}
-          autoPlay
+          src={videoSrc}
           loop
           muted
           playsInline
-          preload="auto"
+          preload="none"
           poster={POSTER || undefined}
           title={VIDEO_TITLE}
           onLoadedData={() => setReady(true)}
-        >
-          <source src={VIDEO_SRC} type="video/mp4" />
-        </video>
+        />
       </div>
       <div className="wj-veil" aria-hidden="true" />
       <span className="wj-line wj-line-a" aria-hidden="true" />
@@ -189,30 +202,25 @@ export default function Hero() {
 
       {/* المحتوى */}
       <div className="wj-main">
-        <motion.div
-          className="wj-copy"
-          variants={container}
-          initial={reduce ? "show" : "hidden"}
-          animate="show"
-        >
-          <motion.p variants={item} className="wj-eyebrow">
+        <div className="wj-copy">
+          <p className="wj-eyebrow wj-in" style={vars({ "--d": 0 })}>
             <span aria-hidden="true" />
             WAJIHA REAL ESTATE
             <span aria-hidden="true" />
-          </motion.p>
+          </p>
 
-          <motion.h1 variants={item} className="wj-title">
+          <h1 className="wj-title wj-in-title">
             استثمارك العقاري الأمثل
             <br />
             <span className="wj-gold">في واجهة واحدة</span>
-          </motion.h1>
+          </h1>
 
-          <motion.p variants={item} className="wj-lead">
+          <p className="wj-lead wj-in" style={vars({ "--d": 1 })}>
             اكتشف أحدث المشاريع السكنية والتجارية والساحلية في العاصمة الإدارية الجديدة، القاهرة
             الجديدة، والعلمين الجديدة، مع مستشار عقاري يرافقك حتى استلام وحدتك.
-          </motion.p>
+          </p>
 
-          <motion.form variants={item} className="wj-panel" onSubmit={onSearch} aria-label="ابحث عن عقارك">
+          <form className="wj-panel wj-in" style={vars({ "--d": 2 })} onSubmit={onSearch} aria-label="ابحث عن عقارك">
             <div className="wj-tabs" role="radiogroup" aria-label="نوع المشروع">
               {CATEGORIES.map((c) => (
                 <button
@@ -270,17 +278,17 @@ export default function Hero() {
                 ابحث الآن
               </button>
             </div>
-          </motion.form>
+          </form>
 
-          <motion.div variants={item} className="wj-links">
+          <div className="wj-links wj-in" style={vars({ "--d": 3 })}>
             <Link href="/areas" className="wj-link" title="تصفح كل المناطق العقارية">
               تصفح المناطق
             </Link>
             <Link href="/contact" className="wj-link wj-link-ghost" title="تحدث مع مستشار عقاري">
               تحدث مع مستشار
             </Link>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
 
         {/* كروت 3D (ديسكتوب) */}
         <div className="wj-stage" onPointerMove={stageMove} onPointerLeave={stageLeave}>
@@ -292,7 +300,7 @@ export default function Hero() {
                 key={c.href}
                 href={c.href}
                 className="wj-card"
-                title={`استكشف مشروعات ${c.title}`}
+                title={`مشاريع وكمبوندات ${c.title}`}
                 aria-label={`استكشف مشروعات ${c.title}`}
                 style={vars({
                   "--i": i,
@@ -361,6 +369,13 @@ const css = `
   background:linear-gradient(90deg,transparent,rgba(212,166,60,.6),transparent)}
 .wj-line-a{top:22%;left:-22vmax;transform:rotate(-38deg)}
 .wj-line-b{bottom:20%;right:-24vmax;transform:rotate(-38deg)}
+
+/* ---------- حركة الدخول (CSS بدل framer-motion) ----------
+   العنوان H1 ظاهر من أول فريم (بيتحرك بس من غير opacity) عشان الـ LCP */
+@keyframes wj-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes wj-rise-soft{from{transform:translateY(14px)}to{transform:none}}
+.wj-in{animation:wj-rise .8s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.1s + var(--d,0) * .12s)}
+.wj-in-title{animation:wj-rise-soft .8s cubic-bezier(.22,1,.36,1) both}
 
 /* ---------- التخطيط ---------- */
 .wj-main{flex:1;width:100%;max-width:1360px;margin:0 auto;display:grid;align-items:center;
@@ -483,7 +498,7 @@ const css = `
   .wj-eyebrow{letter-spacing:.22em}
 }
 @media (prefers-reduced-motion:reduce){
-  .wj-ring,.wj-card-in{animation:none}
+  .wj-ring,.wj-card-in,.wj-in,.wj-in-title{animation:none}
   .wj-stack,.wj-card,.wj-video{transition:none}
 }
 `;

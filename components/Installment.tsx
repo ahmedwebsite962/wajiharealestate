@@ -9,7 +9,7 @@ import { FaCheck, FaCopy, FaExclamationTriangle, FaWhatsapp } from "react-icons/
 /* الإعدادات                                                           */
 /* ------------------------------------------------------------------ */
 /* رقم واتساب فريق المبيعات بالصيغة الدولية بدون + (مثال مصر: 201001234567) */
-const WHATSAPP_NUMBER = "YOUR_NUMBER";
+const WHATSAPP_NUMBER = "201063077976";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://your-domain.com";
 

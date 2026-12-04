@@ -26,8 +26,8 @@ export const revalidate = 60;
 
 const SITE_URL = "https://wajiharealestate.com";
 const BRAND_NAME = "واجهة للتسويق العقاري | WAJIHA Real Estate";
-const WHATSAPP_NUMBER = "201000000000"; // استبدله برقم واتساب الشركة
-const PHONE_NUMBER = "+201000000000"; // استبدله برقم الهاتف
+const WHATSAPP_NUMBER = "201063077976";
+const PHONE_NUMBER = "+201063077976";
 
 const CATEGORY_LABELS: Record<string, string> = {
   residential: "سكني",
@@ -239,7 +239,7 @@ export default async function ProjectDetailPage({
             alt={project.mainImage?.alt || project.title}
             title={project.title}
             fill
-            priority
+            preload
             sizes="100vw"
             className="wj-pr-bg"
           />

@@ -202,7 +202,7 @@ export default async function DeveloperDetailPage({
                   alt={dev.logo?.alt || `صورة وشعار ${dev.name}`}
                   title={dev.name}
                   fill
-                  priority
+                  preload
                   sizes="(max-width:768px) 90vw, 320px"
                   className="wj-dv-logo"
                 />

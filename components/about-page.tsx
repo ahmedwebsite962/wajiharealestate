@@ -29,7 +29,7 @@ import {
 /* ------------------------------------------------------------------ */
 /* إعدادات التواصل — عدّلها ببياناتك الفعلية                            */
 /* ------------------------------------------------------------------ */
-const WHATSAPP_NUMBER = "201000000000";
+const WHATSAPP_NUMBER = "201063077976";
 const PHONE_DISPLAY = "+20 100 000 0000";
 
 /* ------------------------------------------------------------------ */
@@ -498,7 +498,7 @@ export default function AboutPageContent() {
             </div>
             <div className="wj-ab-city-chips">
               {COVERAGE_CITIES.map((c) => (
-                <Link key={c.slug} href={`/areas/${c.slug}`} className="wj-ab-chip">
+                <Link key={c.slug} href={`/areas/${c.slug}`} className="wj-ab-chip" title={`مشاريع وكمبوندات ${c.name}`}>
                   {c.name}
                 </Link>
               ))}
