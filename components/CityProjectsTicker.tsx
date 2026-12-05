@@ -74,7 +74,9 @@ function ProjectCard({ p, areaName, hidden }: { p: TickerProject; areaName: stri
               height={300}
               loading="lazy"
               decoding="async"
-              alt={hidden ? "" : p.mainImage?.alt || `${p.title} - ${areaName}`}
+              /* النسخ المكررة للشريط جوه aria-hidden فقارئ الشاشة بيتجاهلها،
+                 بس لازم alt برضه عشان أدوات السيو بتعتبر alt الفاضي خطأ */
+              alt={p.mainImage?.alt || `${p.title} - ${areaName}`}
               className="wj-tk-img"
             />
           ) : (
