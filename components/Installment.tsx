@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { animate, motion, useReducedMotion } from "framer-motion";
 import { FaCheck, FaCopy, FaExclamationTriangle, FaWhatsapp } from "react-icons/fa";
+import { SITE_URL } from "@/lib/site";
 
 /* ------------------------------------------------------------------ */
 /* الإعدادات                                                           */
@@ -11,7 +11,6 @@ import { FaCheck, FaCopy, FaExclamationTriangle, FaWhatsapp } from "react-icons/
 /* رقم واتساب فريق المبيعات بالصيغة الدولية بدون + (مثال مصر: 201001234567) */
 const WHATSAPP_NUMBER = "201063077976";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://your-domain.com";
 
 const BUDGET_MIN = 1_000_000;
 const BUDGET_MAX = 30_000_000;
@@ -123,27 +122,28 @@ function buildMessage(plans: Plan[], budget: number, freq: Freq, name: string) {
 function AnimatedNumber({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const prev = useRef(value);
-  const reduce = useReducedMotion();
   const [initial] = useState(() => fmt(value)); // ثابت علشان React ما يكتبش فوق التحريك
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (reduce) {
+    const from = prev.current;
+    prev.current = value;
+    if (from === value || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       el.textContent = fmt(value);
-      prev.current = value;
       return;
     }
-    const c = animate(prev.current, value, {
-      duration: 0.45,
-      ease: "easeOut",
-      onUpdate: (v) => {
-        el.textContent = fmt(v);
-      },
-    });
-    prev.current = value;
-    return () => c.stop();
-  }, [value, reduce]);
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / 450);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(from + (value - from) * eased);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
 
   return <span ref={ref}>{initial}</span>;
 }
@@ -282,7 +282,6 @@ export default function InstallmentCalculator({
 }: {
   projects?: Project[];
 }) {
-  const reduce = useReducedMotion();
 
   const [aId, setAId] = useState(projects[0].id);
   const [compare, setCompare] = useState(false);
@@ -371,13 +370,7 @@ export default function InstallmentCalculator({
       />
 
       <div className="wj-cc-in">
-        <motion.header
-          className="wj-cc-head"
-          initial={reduce ? false : { opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        >
+        <header className="wj-cc-head wj-reveal">
           <p className="wj-cc-eyebrow">
             <span aria-hidden="true" />
             SMART CALCULATOR
@@ -389,7 +382,7 @@ export default function InstallmentCalculator({
             اختر المشروع وحدّد ميزانيتك ونسبة المقدم وعدد السنوات، وشوف القسط فوراً مقارنةً بسعر الكاش بعد الخصم، ثم ابعت
             الحسبة لفريق المبيعات بضغطة واحدة.
           </p>
-        </motion.header>
+        </header>
 
         <div className="wj-cc-grid">
           {/* ---------- المدخلات ---------- */}

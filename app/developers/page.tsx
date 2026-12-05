@@ -5,10 +5,10 @@ import { FaArrowLeft, FaBuilding, FaCity } from "react-icons/fa";
 import { sanityClient } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import { ALL_DEVELOPERS_QUERY } from "@/sanity/lib/queries";
+import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 60;
 
-const SITE_URL = "https://wajiharealestate.com";
 const BRAND_NAME = "واجهة للتسويق العقاري | WAJIHA Real Estate";
 
 export const metadata: Metadata = {

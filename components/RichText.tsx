@@ -31,6 +31,34 @@ export type PortableTextItem = {
 
 export type ContentMode = "richText" | "html" | "both";
 
+/* ------------------------------------------------------------------ */
+/* صور Sanity جوه كود الـ HTML: بنحوّل الصورة الأصلية (2400px / ~1MB)   */
+/* لنسخة متصغّرة WebP/AVIF بمقاسات مختلفة (srcset) + تحميل lazy        */
+/* ------------------------------------------------------------------ */
+const SANITY_IMG = /^https:\/\/cdn\.sanity\.io\/images\/[^?#]+\.(?:jpe?g|png|webp|gif)$/i;
+const SANITY_WIDTHS = [480, 800, 1200];
+
+const sanitySized = (src: string, w: number, q = 70) => `${src}?w=${w}&q=${q}&fit=max&auto=format`;
+
+export function optimizeHtmlImages(html: string): string {
+  let first = true;
+  return html.replace(/<img\b[^>]*>/gi, (tag) => {
+    const m = tag.match(/\ssrc\s*=\s*(["'])(.*?)\1/i);
+    if (!m || !SANITY_IMG.test(m[2])) return tag;
+    const src = m[2];
+    let out = tag.replace(m[0], ` src="${sanitySized(src, 800, 60)}"`);
+    if (!/\ssrcset\s*=/i.test(out)) {
+      const set = SANITY_WIDTHS.map((w) => `${sanitySized(src, w)} ${w}w`).join(", ");
+      out = out.replace(/^<img\b/i, `<img srcset="${set}" sizes="(max-width: 900px) 94vw, 860px"`);
+    }
+    /* أول صورة ممكن تكون ظاهرة في أول الشاشة، الباقي lazy */
+    if (!first && !/\sloading\s*=/i.test(out)) out = out.replace(/^<img\b/i, '<img loading="lazy"');
+    if (!/\sdecoding\s*=/i.test(out)) out = out.replace(/^<img\b/i, '<img decoding="async"');
+    first = false;
+    return out;
+  });
+}
+
 function renderSpan(
   span: PortableTextSpan,
   markDefs: PortableTextMarkDef[] = [],
@@ -194,7 +222,7 @@ export default function RichText({
       {showHtml && html && (
         <div
           className="wj-rt-html"
-          dangerouslySetInnerHTML={{ __html: html }}
+          dangerouslySetInnerHTML={{ __html: optimizeHtmlImages(html) }}
         />
       )}
     </div>

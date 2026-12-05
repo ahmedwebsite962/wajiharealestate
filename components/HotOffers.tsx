@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   FaArrowLeft,
   FaCheck,
@@ -16,6 +15,7 @@ import {
   FaPlay,
   FaRegClock,
 } from "react-icons/fa";
+import { SITE_URL } from "@/lib/site";
 
 /* ------------------------------------------------------------------ */
 /* الأنواع والبيانات                                                    */
@@ -54,56 +54,7 @@ const FILTERS: { key: "all" | OfferKind; label: string }[] = [
   { key: "launch", label: KINDS.launch.label },
 ];
 
-/* ⚠️ بيانات تجريبية بأسماء خيالية – استبدلها بعروضك الحقيقية (من الداتابيز أو الـ CMS)
-   <HotOffers offers={offersFromDb} /> */
-const DEFAULT_OFFERS: Offer[] = [
-  {
-    id: "o1", kind: "eoi", hot: true,
-    project: "مشروع الأفق", developer: "اسم المطوّر", location: "العاصمة الإدارية الجديدة",
-    image: "/horizon.webp",
-    headline: "باب الـ EOI مفتوح بأسعار الإطلاق",
-    seal: { big: "EOI", small: "مفتوح" },
-    terms: ["تسجيل اهتمام بدون التزام", "أولوية اختيار الوحدة", "أسعار الإطلاق الحصرية"],
-    startingPrice: "تبدأ من 4.5 مليون جنيه",
-    endsAt: "2027-02-15T23:59:00+02:00", reserved: 68,
-    href: "/projects/horizon",
-  },
-  {
-    id: "o2", kind: "cash",
-    project: "مشروع الواحة", developer: "اسم المطوّر", location: "القاهرة الجديدة",
-    image: "/elwaha.webp",
-    headline: "خصم إضافي عند السداد كاش",
-    seal: { big: "10%", small: "خصم كاش" },
-    terms: ["استلام فوري", "تشطيب كامل", "فيو لاند سكيب"],
-    startingPrice: "تبدأ من 6.2 مليون جنيه",
-    endsAt: "2027-01-31T23:59:00+02:00",
-    href: "/projects/oasis",
-  },
-  {
-    id: "o3", kind: "installment", hot: true,
-    project: "مشروع الساحل", developer: "اسم المطوّر", location: "العلمين الجديدة",
-    image: "/elsahl.webp",
-    headline: "تقسيط أطول على سنوات إضافية",
-    seal: { big: "12", small: "سنة تقسيط" },
-    terms: ["مقدم يبدأ من 5%", "بدون فوائد", "إطلالة مباشرة على البحر"],
-    startingPrice: "تبدأ من 3.9 مليون جنيه",
-    endsAt: "2027-03-10T23:59:00+02:00", reserved: 41,
-    href: "/projects/coast",
-  },
-  {
-    id: "o4", kind: "launch",
-    project: "مشروع الجوهرة", developer: "اسم المطوّر", location: "الشيخ زايد",
-    image: "/elgawhra.webp",
-    headline: "إطلاق المرحلة الأولى بأسعار خاصة",
-    seal: { big: "جديد", small: "إطلاق" },
-    terms: ["مساحات من 90 م²", "مدخل خاص لكل وحدة", "كمبوند متكامل الخدمات"],
-    startingPrice: "تبدأ من 5.1 مليون جنيه",
-    endsAt: "2027-02-28T23:59:00+02:00",
-    href: "/projects/gem",
-  },
-];
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://wajiharealestate.com";
 const vars = (o: Record<string, string | number>) => o as CSSProperties;
 
 /* ------------------------------------------------------------------ */
@@ -257,19 +208,22 @@ function OfferCard({
 /* ------------------------------------------------------------------ */
 /* السكشن                                                              */
 /* ------------------------------------------------------------------ */
-export default function HotOffers({ offers = DEFAULT_OFFERS }: { offers?: Offer[] }) {
-  const reduce = useReducedMotion();
+/* العروض جاية من Sanity (app/page.tsx) */
+export default function HotOffers({ offers }: { offers: Offer[] }) {
   const [now, setNow] = useState<number | null>(null);
   const [filter, setFilter] = useState<"all" | OfferKind>("all");
   const [paused, setPaused] = useState(false);
   const [direction, setDirection] = useState<"normal" | "reverse">("normal");
 
   /* مؤقت واحد لكل العدّادات (بيبدأ بعد الـ mount لتفادي hydration mismatch) */
+  /* المؤقت بيشتغل بس لو فيه عرض ليه عدّاد — غير كده كان بيعمل render للسكشن كله كل ثانية */
+  const hasCountdown = offers.some((o) => o.endsAt);
   useEffect(() => {
     setNow(Date.now());
+    if (!hasCountdown) return;
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [hasCountdown]);
 
   /* العروض المنتهية بتتشال تلقائياً */
   const live = useMemo(
@@ -336,13 +290,7 @@ export default function HotOffers({ offers = DEFAULT_OFFERS }: { offers?: Offer[
       </div>
 
       <div className="wj-of-in">
-        <motion.header
-          className="wj-of-head"
-          initial={reduce ? false : { opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        >
+        <header className="wj-of-head wj-reveal">
           <div>
             <p className="wj-of-eyebrow">
               <i aria-hidden="true" />
@@ -400,7 +348,7 @@ export default function HotOffers({ offers = DEFAULT_OFFERS }: { offers?: Offer[
               <FaChevronLeft aria-hidden="true" focusable="false" />
             </button>
           </div>
-        </motion.header>
+        </header>
 
         {/* الفلاتر */}
         <div className="wj-of-tabs" role="radiogroup" aria-label="نوع العرض">
@@ -464,7 +412,7 @@ export default function HotOffers({ offers = DEFAULT_OFFERS }: { offers?: Offer[
 
         <div className="wj-of-foot">
           <p>* العروض والأسعار قابلة للتغيير وسارية حتى انتهاء المدة أو نفاد الكمية، وتخضع لشروط المطوّر.</p>
-          <Link href="/offers" className="wj-of-all" title="عرض كل العروض والطروحات">
+          <Link href="/projects?offers=1" className="wj-of-all" title="عرض كل العروض والطروحات">
             عرض كل العروض
             <FaArrowLeft aria-hidden="true" focusable="false" />
           </Link>

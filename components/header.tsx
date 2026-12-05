@@ -14,6 +14,7 @@ import {
   FaTiktok,
   FaWhatsapp,
 } from "react-icons/fa";
+import { SITE_URL } from "@/lib/site";
 
 const reem = Reem_Kufi({ subsets: ["arabic", "latin"], variable: "--wj-head", display: "swap" });
 const tajawal = Tajawal({
@@ -26,7 +27,6 @@ const tajawal = Tajawal({
 /* ------------------------------------------------------------------ */
 /* إعدادات الموقع وبيانات التواصل                                      */
 /* ------------------------------------------------------------------ */
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://wajiharealestate.com";
 const SITE_NAME = "واجهة للتسويق العقاري";
 const SITE_NAME_EN = "Wajiha Real Estate";
 const LOGO_ALT = `شعار ${SITE_NAME} - ${SITE_NAME_EN}`;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cairo } from "next/font/google";
 import LayoutShell from "@/components/LayoutShell";
 import "./globals.css";
+import { SITE_URL } from "@/lib/site";
 
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
@@ -10,7 +11,6 @@ const cairo = Cairo({
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://wajiharealestate.com";
 const BRAND_NAME = "واجهة للتسويق العقاري | WAJIHA Real Estate";
 
 export const metadata: Metadata = {
@@ -43,7 +43,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl" className={cairo.variable}>
-      <body className="font-[family-name:var(--font-cairo)] bg-[#0b0d10] text-white antialiased selection:bg-[#d4af37]/30 selection:text-[#f6e2a1]">
+      <body>
         <LayoutShell>{children}</LayoutShell>
       </body>
     </html>

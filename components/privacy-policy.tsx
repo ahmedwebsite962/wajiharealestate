@@ -22,13 +22,13 @@ import {
   FaUndo,
   FaUserShield,
 } from "react-icons/fa";
+import { SITE_URL } from "@/lib/site";
 
 /* ================================================================== */
 /* ⚠️ هذا قالب مبني على قانون حماية البيانات الشخصية رقم 151 لسنة 2020      */
 /* ولائحته التنفيذية. املأ كل [الأقواس] ببيانات شركتك، وعدّل ما لا ينطبق،   */
 /* ثم اعرضه على محامٍ مختص قبل النشر.                                      */
 /* ================================================================== */
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://your-domain.com";
 const LAST_UPDATED = "1 ديسمبر 2026";
 
 const CO = {
@@ -36,8 +36,8 @@ const CO = {
   en: "Wajiha Real Estate",
   legalName: "[الاسم القانوني الكامل للشركة]",
   address: "[العنوان الكامل]، مصر",
-  email: "privacy@your-domain.com", // بريد مخصص لطلبات الخصوصية
-  phone: "YOUR_PHONE",
+  email: "ahmedwebsite962@gmail.com", // بريد طلبات الخصوصية
+  phone: "+201063077976",
   dpo: "[اسم مسؤول حماية البيانات]",
   commercialReg: "[رقم السجل التجاري]",
 };

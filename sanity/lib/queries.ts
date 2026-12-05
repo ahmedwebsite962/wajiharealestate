@@ -107,6 +107,7 @@ export const HOME_AREAS_PROJECTS_QUERY = groq`
     nameEn,
     "slug": slug.current,
     tagline,
+    "projectsCount": count(*[_type == "project" && area._ref == ^._id && defined(slug.current)]),
     "projects": *[_type == "project" && area._ref == ^._id && defined(slug.current)] | order(_createdAt desc)[0...12] {
       _id,
       title,
@@ -127,3 +128,40 @@ export const SITEMAP_QUERY = groq`{
   "projects": *[_type == "project" && defined(slug.current)]{ "slug": slug.current, _updatedAt },
   "developers": *[_type == "developer" && defined(slug.current)]{ "slug": slug.current, _updatedAt }
 }`;
+
+/* العروض الساخنة: المشاريع المفعّل لها العرض الأول، وبعدها أحدث المشاريع بشروطها الحقيقية */
+export const HOT_OFFERS_QUERY = groq`
+  *[_type == "project" && defined(slug.current)] | order(coalesce(hotOffer.enabled, false) desc, _createdAt desc)[0...8] {
+    _id,
+    title,
+    "slug": slug.current,
+    mainImage,
+    "hot": coalesce(hotOffer.enabled, false),
+    "kind": hotOffer.kind,
+    "headline": hotOffer.headline,
+    "endsAt": hotOffer.endsAt,
+    "startingPrice": pricing.startingPrice,
+    "downPayment": pricing.downPayment,
+    "installmentYears": pricing.installmentYears,
+    "cashDiscount": pricing.cashDiscount,
+    "deliveryStatus": pricing.deliveryStatus,
+    "area": area->name,
+    "developer": developer->name
+  }
+`;
+
+/* صفحة كل المشاريع (/projects) مع الفلاتر */
+export const ALL_PROJECTS_QUERY = groq`
+  *[_type == "project" && defined(slug.current)] | order(_createdAt desc) {
+    _id,
+    title,
+    titleEn,
+    "slug": slug.current,
+    unitCategories,
+    mainImage,
+    pricing,
+    "hot": coalesce(hotOffer.enabled, false),
+    "area": area->{ name, "slug": slug.current },
+    "developer": developer->{ name, "slug": slug.current }
+  }
+`;

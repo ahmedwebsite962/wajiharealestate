@@ -14,10 +14,10 @@ import {
 import ContactForm, { type ContactLine } from "@/components/contact-form";
 import { sanityClient } from "@/sanity/lib/client";
 import { ALL_AREAS_QUERY } from "@/sanity/lib/queries";
+import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 300;
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://wajiharealestate.com";
 const SITE_NAME = "واجهة للتسويق العقاري";
 const CONTACT_EMAIL = "ahmedwebsite962@gmail.com";
 

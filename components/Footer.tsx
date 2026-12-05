@@ -20,12 +20,11 @@ import {
   FaTiktok,
   FaWhatsapp,
 } from "react-icons/fa";
+import { SITE_DOMAIN } from "@/lib/site";
 
 /* ------------------------------------------------------------------ */
 /* إعدادات الموقع وبيانات التواصل                                      */
 /* ------------------------------------------------------------------ */
-const SITE_DOMAIN = "wajiharealestate.com";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || `https://${SITE_DOMAIN}`;
 const SITE_NAME = "واجهة للتسويق العقاري";
 const SITE_NAME_EN = "WAJIHA Real Estate";
 const LOGO_ALT = `شعار ${SITE_NAME} - ${SITE_NAME_EN}`;
@@ -50,7 +49,7 @@ const QUICK_LINKS = [
   { label: "الرئيسية", href: "/", title: "الصفحة الرئيسية - واجهة للتسويق العقاري" },
   { label: "كل المناطق والمدن", href: "/areas", title: "تصفح جميع المناطق والمدن الجديدة" },
   { label: "المطورون العقاريون", href: "/developers", title: "أكبر المطورين العقاريين في مصر" },
-  { label: "العروض الحصرية والطروحات", href: "/offers", title: "أحدث العروض الحصرية وطروحات EOIs" },
+  { label: "العروض الحصرية والطروحات", href: "/projects?offers=1", title: "أحدث العروض الحصرية وطروحات EOIs" },
   { label: "من نحن", href: "/about", title: "تعرّف على واجهة للتسويق العقاري" },
   { label: "اتصل بنا", href: "/contact", title: "تواصل مع فريق واجهة للتسويق العقاري" },
 ];
@@ -61,13 +60,13 @@ const CITIES_LINKS = [
   { label: "العلمين الجديدة", href: "/areas/new-alamein", title: "مشاريع وأبراج وشاليهات العلمين الجديدة" },
   { label: "الشيخ زايد الجديدة", href: "/areas/sheikh-zayed", title: "كمبوندات وفيلات الشيخ زايد الجديدة" },
   { label: "الساحل الشمالي", href: "/areas/north-coast", title: "قرى ومنتجعات الساحل الشمالي" },
-  { label: "العين السخنة", href: "/areas/ain-sokhna", title: "شاليهات ومنتجعات العين السخنة" },
+  { label: "البحر الأحمر", href: "/areas/red-sea", title: "مشاريع وشاليهات البحر الأحمر" },
 ];
 
 const SECTORS_LINKS = [
   { label: "كمبوندات سكنية (شقق وفيلات)", href: "/projects?category=residential", title: "تصفح الكمبوندات السكنية في المدن الجديدة" },
   { label: "مولات ومحلات تجارية", href: "/projects?category=commercial", title: "تصفح المولات والمحلات التجارية للاستثمار" },
-  { label: "مكاتب إدارية وعيادات طبية", href: "/projects?category=commercial&unit=office", title: "مكاتب إدارية وعيادات للبيع بالتقسيط" },
+  { label: "مكاتب إدارية وعيادات طبية", href: "/projects?category=administrative", title: "مكاتب إدارية وعيادات للبيع بالتقسيط" },
   { label: "قرى وشاليهات ساحلية", href: "/projects?category=coastal", title: "تصفح القرى والشاليهات الساحلية في مصر" },
 ];
 

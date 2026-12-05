@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { FaArrowLeft, FaBuilding, FaLocationArrow, FaMapMarkerAlt } from "react-icons/fa";
 
 /* الـ 3D بيتحمل في المتصفح بس */
@@ -24,7 +23,7 @@ export type MapCityData = {
   desc: string;
 };
 
-/* ⚠️ أعداد المشاريع تجريبية – مرّر الحقيقية من الداتابيز: <MapSection cities={...} /> */
+/* الأعداد هنا احتياطية بس — الصفحة الرئيسية بتمرر الأعداد الحقيقية من Sanity */
 const DEFAULT_CITIES: MapCityData[] = [
   {
     id: "new-administrative-capital",
@@ -59,14 +58,22 @@ const DEFAULT_CITIES: MapCityData[] = [
     desc: "مدينة غرب القاهرة تجمع بين الهدوء والخدمات المتكاملة، بكمبوندات سكنية فاخرة ومناطق تجارية نشطة.",
   },
   {
-    id: "ain-sokhna",
-    name: "العين السخنة",
-    lon: 32.35,
-    lat: 29.6,
-    projects: 19,
-    desc: "وجهة ساحلية على خليج السويس قريبة من القاهرة، مناسبة للشاليهات والاستثمار السياحي والإقامة الثانية.",
+    id: "red-sea",
+    name: "البحر الأحمر",
+    lon: 33.81,
+    lat: 27.26,
+    projects: 0,
+    desc: "وجهة سياحية وساحلية على مدار السنة، بشاليهات ووحدات فندقية ومشروعات استثمار سياحي على ساحل البحر الأحمر.",
   },
 ];
+
+const REDUCED_MQ = "(prefers-reduced-motion: reduce)";
+const subscribeReducedMotion = (cb: () => void) => {
+  const mq = window.matchMedia(REDUCED_MQ);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+const getReducedMotion = () => window.matchMedia(REDUCED_MQ).matches;
 
 const gpsUrl = (name: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name}، مصر`)}`;
@@ -74,8 +81,19 @@ const gpsUrl = (name: string) =>
 /* ------------------------------------------------------------------ */
 /* السكشن                                                              */
 /* ------------------------------------------------------------------ */
-export default function MapSection({ cities = DEFAULT_CITIES }: { cities?: MapCityData[] }) {
-  const reduce = useReducedMotion();
+export default function MapSection({
+  cities: baseCities = DEFAULT_CITIES,
+  counts,
+}: {
+  cities?: MapCityData[];
+  /* عدد المشاريع الحقيقي لكل مدينة (slug → عدد) من Sanity */
+  counts?: Record<string, number>;
+}) {
+  const cities = useMemo(
+    () => (counts ? baseCities.map((c) => ({ ...c, projects: counts[c.id] ?? 0 })) : baseCities),
+    [baseCities, counts]
+  );
+  const reduce = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => false);
   const [activeId, setActiveId] = useState(cities[0].id);
   const [visible, setVisible] = useState(false);
   /* three.js تقيل (~280KB) — مبيتحملش غير لما الزائر يقرّب من الخريطة */
@@ -115,13 +133,7 @@ export default function MapSection({ cities = DEFAULT_CITIES }: { cities?: MapCi
       <style>{css}</style>
 
       <div className="wj-map-in">
-        <motion.header
-          className="wj-map-head"
-          initial={reduce ? false : { opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        >
+        <header className="wj-map-head wj-reveal">
           <p className="wj-map-eyebrow">
             <span aria-hidden="true" />
             3D MAP
@@ -132,7 +144,7 @@ export default function MapSection({ cities = DEFAULT_CITIES }: { cities?: MapCi
           <p className="wj-map-lead">
             اختر المدينة من القائمة أو اضغط على أي دبوس في الخريطة، وشاهد أماكن مشروعاتنا في مصر بشكل ثلاثي الأبعاد.
           </p>
-        </motion.header>
+        </header>
 
         <div className="wj-map-grid">
           {/* القائمة */}
@@ -158,14 +170,7 @@ export default function MapSection({ cities = DEFAULT_CITIES }: { cities?: MapCi
 
           {/* بطاقة المعلومات */}
           <div className="wj-map-card" aria-live="polite">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={active.id}
-                initial={reduce ? false : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10 }}
-                transition={{ duration: 0.28 }}
-              >
+            <div key={active.id} className="wj-map-swap">
                 <div className="wj-map-card-top">
                   <h3>
                     <FaMapMarkerAlt aria-hidden="true" focusable="false" />
@@ -199,8 +204,7 @@ export default function MapSection({ cities = DEFAULT_CITIES }: { cities?: MapCi
                     <FaArrowLeft aria-hidden="true" focusable="false" />
                   </Link>
                 </div>
-              </motion.div>
-            </AnimatePresence>
+            </div>
           </div>
 
           {/* الخريطة */}

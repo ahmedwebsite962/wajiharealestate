@@ -5,10 +5,10 @@ import { FaArrowLeft, FaBuilding, FaMapMarkerAlt } from "react-icons/fa";
 import { sanityClient } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import { ALL_AREAS_QUERY } from "@/sanity/lib/queries";
+import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 60;
 
-const SITE_URL = "https://wajiharealestate.com";
 const BRAND_NAME = "واجهة للتسويق العقاري | WAJIHA Real Estate";
 
 export const metadata: Metadata = {
@@ -96,6 +96,7 @@ export default async function AreasPage() {
                           title={`مشاريع ${area.name}`}
                           fill
                           sizes="(max-width:640px) 94vw, (max-width:1024px) 48vw, 32vw"
+                          quality={60}
                           className="wj-ars-img"
                         />
                       ) : (

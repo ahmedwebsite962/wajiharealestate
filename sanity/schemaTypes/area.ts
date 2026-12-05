@@ -64,6 +64,8 @@ export const areaType = defineType({
       name: "seoTitle",
       title: "عنوان السيو (Meta Title)",
       type: "string",
+      description: "يُفضّل ما يزيدش عن 60 حرف عشان يظهر كامل في جوجل",
+      validation: (Rule) => Rule.max(60).warning("العنوان أطول من 60 حرف — جوجل هيقصّه في نتائج البحث"),
     }),
     defineField({
       name: "seoDescription",

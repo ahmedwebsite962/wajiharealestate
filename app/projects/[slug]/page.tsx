@@ -21,10 +21,10 @@ import { sanityClient } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import { PROJECT_BY_SLUG_QUERY } from "@/sanity/lib/queries";
 import RichText, { type ContentMode, type PortableTextItem } from "@/components/RichText";
+import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 60;
 
-const SITE_URL = "https://wajiharealestate.com";
 const BRAND_NAME = "واجهة للتسويق العقاري | WAJIHA Real Estate";
 const WHATSAPP_NUMBER = "201063077976";
 const PHONE_NUMBER = "+201063077976";
@@ -241,6 +241,7 @@ export default async function ProjectDetailPage({
             fill
             preload
             sizes="100vw"
+            quality={60}
             className="wj-pr-bg"
           />
         )}
@@ -379,6 +380,7 @@ export default async function ProjectDetailPage({
                         title={img.alt}
                         fill
                         sizes="(max-width:640px) 92vw, 420px"
+                        quality={60}
                         className="wj-pr-gal-img"
                       />
                     </div>

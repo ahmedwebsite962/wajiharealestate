@@ -269,6 +269,8 @@ export const projectType = defineType({
       title: "عنوان السيو (Meta Title)",
       type: "string",
       group: "seo",
+      description: "يُفضّل ما يزيدش عن 60 حرف عشان يظهر كامل في جوجل",
+      validation: (Rule) => Rule.max(60).warning("العنوان أطول من 60 حرف — جوجل هيقصّه في نتائج البحث"),
     }),
     defineField({
       name: "seoDescription",

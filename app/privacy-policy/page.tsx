@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import PrivacyPolicy from "@/components/privacy-policy";
+import { SITE_URL } from "@/lib/site";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://your-domain.com";
 
 export const metadata: Metadata = {
   title: "سياسة الخصوصية | واجهة للتسويق العقاري",

@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FaArrowLeft, FaBuilding, FaCalendarAlt, FaLayerGroup, FaTag } from "react-icons/fa";
+import { FaArrowLeft, FaBuilding, FaCalendarAlt, FaLayerGroup, FaMapMarkerAlt, FaTag } from "react-icons/fa";
+import "./area-projects-grid.css";
 
 export type AreaProjectCard = {
   _id: string;
@@ -25,6 +26,8 @@ export type AreaProjectCard = {
     name: string;
     slug: string;
   } | null;
+  /* بيظهر في صفحة كل المشاريع بس */
+  area?: { name: string; slug: string } | null;
 };
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -71,11 +74,17 @@ function formatPrice(pricing?: AreaProjectCard["pricing"]) {
 export default function AreaProjectsGrid({
   areaName,
   projects,
+  initialCategory = "all",
+  emptyText,
 }: {
   areaName: string;
   projects: AreaProjectCard[];
+  initialCategory?: string;
+  emptyText?: string;
 }) {
-  const [activeCat, setActiveCat] = useState("all");
+  const [activeCat, setActiveCat] = useState(() =>
+    FILTER_OPTIONS.some((f) => f.key === initialCategory) ? initialCategory : "all"
+  );
 
   const filtered = useMemo(() => {
     if (activeCat === "all") return projects;
@@ -83,7 +92,7 @@ export default function AreaProjectsGrid({
   }, [projects, activeCat]);
 
   return (
-    <div className="wj-apg">
+    <div className="wj-apg wj-apg-root">
       {/* شريط الفلاتر حسب نوع الوحدات */}
       <div className="wj-apg-bar">
         <div className="wj-apg-tabs" role="radiogroup" aria-label="تصنيف المشاريع حسب نوع الوحدات">
@@ -164,6 +173,17 @@ export default function AreaProjectsGrid({
                       </Link>
                     )}
 
+                    {p.area?.slug && (
+                      <Link
+                        href={`/areas/${p.area.slug}`}
+                        className="wj-apg-dev"
+                        title={`مشاريع وكمبوندات ${p.area.name}`}
+                      >
+                        <FaMapMarkerAlt aria-hidden="true" />
+                        <span>{p.area.name}</span>
+                      </Link>
+                    )}
+
                     <h3 className="wj-apg-title">
                       <Link
                         href={projectHref}
@@ -211,7 +231,11 @@ export default function AreaProjectsGrid({
           <FaBuilding aria-hidden="true" />
           <h3>لا توجد مشاريع منشورة في هذا التصنيف حالياً</h3>
           <p>
-            أضف مشروعاً جديداً من لوحة التحكم واختر منطقة <strong>{areaName}</strong> وسيظهر هنا تلقائياً فور النشر.
+            {emptyText ?? (
+              <>
+                أضف مشروعاً جديداً من لوحة التحكم واختر منطقة <strong>{areaName}</strong> وسيظهر هنا تلقائياً فور النشر.
+              </>
+            )}
           </p>
         </div>
       )}

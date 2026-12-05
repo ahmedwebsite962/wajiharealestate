@@ -7,6 +7,7 @@ import Link from "next/link";
 import { animate, motion, useInView, useReducedMotion } from "framer-motion";
 import type { Variants } from "framer-motion";
 import { FaArrowLeft, FaBuilding, FaMapMarkerAlt } from "react-icons/fa";
+import { SITE_URL } from "@/lib/site";
 
 /* ------------------------------------------------------------------ */
 /* البيانات                                                            */
@@ -29,7 +30,6 @@ const DEFAULT_CITIES: City[] = [
   { slug: "ain-sokhna", name: "العين السخنة", tagline: "شاليهات على البحر الأحمر", projects: 19, image: "/Sunset Luxury Resort Bay.png" },
 ];
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://your-domain.com";
 
 const vars = (o: Record<string, string | number>) => o as CSSProperties;
 

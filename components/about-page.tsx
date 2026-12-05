@@ -30,7 +30,7 @@ import {
 /* إعدادات التواصل — عدّلها ببياناتك الفعلية                            */
 /* ------------------------------------------------------------------ */
 const WHATSAPP_NUMBER = "201063077976";
-const PHONE_DISPLAY = "+20 100 000 0000";
+const PHONE_DISPLAY = "+20 106 307 7976";
 
 /* ------------------------------------------------------------------ */
 /* البيانات                                                            */
@@ -126,9 +126,9 @@ const COVERAGE_CITIES = [
   { name: "العلمين الجديدة", slug: "new-alamein" },
   { name: "الشيخ زايد وزايد الجديدة", slug: "sheikh-zayed" },
   { name: "الساحل الشمالي", slug: "north-coast" },
-  { name: "العين السخنة", slug: "ain-sokhna" },
-  { name: "مدينة المستقبل", slug: "mostakbal-city" },
-  { name: "6 أكتوبر", slug: "october" },
+  { name: "العين السخنة", slug: "" },
+  { name: "مدينة المستقبل", slug: "" },
+  { name: "6 أكتوبر", slug: "6th-of-october-city" },
 ];
 
 const FAQS = [
@@ -497,11 +497,18 @@ export default function AboutPageContent() {
               </Link>
             </div>
             <div className="wj-ab-city-chips">
-              {COVERAGE_CITIES.map((c) => (
-                <Link key={c.slug} href={`/areas/${c.slug}`} className="wj-ab-chip" title={`مشاريع وكمبوندات ${c.name}`}>
-                  {c.name}
-                </Link>
-              ))}
+              {/* المدن اللي لسه ملهاش صفحة (slug فاضي) بتظهر من غير لينك عشان ما تعملش 404 */}
+              {COVERAGE_CITIES.map((c) =>
+                c.slug ? (
+                  <Link key={c.name} href={`/areas/${c.slug}`} className="wj-ab-chip" title={`مشاريع وكمبوندات ${c.name}`}>
+                    {c.name}
+                  </Link>
+                ) : (
+                  <span key={c.name} className="wj-ab-chip">
+                    {c.name}
+                  </span>
+                )
+              )}
             </div>
           </div>
         </div>

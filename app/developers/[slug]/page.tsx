@@ -14,10 +14,10 @@ import { sanityClient } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import { DEVELOPER_BY_SLUG_QUERY } from "@/sanity/lib/queries";
 import RichText, { type ContentMode, type PortableTextItem } from "@/components/RichText";
+import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 60;
 
-const SITE_URL = "https://wajiharealestate.com";
 const BRAND_NAME = "واجهة للتسويق العقاري | WAJIHA Real Estate";
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -96,7 +96,7 @@ export async function generateMetadata({
   const pageUrl = `${SITE_URL}/developers/${dev.slug}`;
   const title =
     dev.seoTitle ||
-    `${dev.name}${dev.nameEn ? ` (${dev.nameEn})` : ""} — سابقة الأعمال وأحدث المشاريع | واجهة للتسويق العقاري`;
+    `${dev.name} | مشاريع وسابقة أعمال - واجهة`;
   const description =
     dev.seoDescription ||
     dev.summary ||

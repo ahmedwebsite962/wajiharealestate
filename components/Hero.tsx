@@ -157,7 +157,7 @@ export default function Hero() {
     if (area) p.set("area", area);
     if (unit) p.set("type", unit);
     if (budget) p.set("budget", budget);
-    router.push(`/search?${p.toString()}`);
+    router.push(`/projects?${p.toString()}`);
   };
 
   /* ميلان الكروت 3D مع الماوس */

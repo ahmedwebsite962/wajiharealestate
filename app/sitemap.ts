@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 import { sanityClient } from "@/sanity/lib/client";
 import { SITEMAP_QUERY } from "@/sanity/lib/queries";
+import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://wajiharealestate.com";
 
 type Entry = { slug: string; _updatedAt: string };
 type SitemapData = { areas: Entry[]; projects: Entry[]; developers: Entry[] };
