@@ -231,6 +231,9 @@ export default function RichText({
 
 const css = `
 .wj-rt{color:#dcdce4;font-size:1.02rem;line-height:2;font-family:var(--font-cairo),system-ui,sans-serif}
+/* قوالب المقالات (prj-*) فيها grids بتتمدد مع أعرض نص وتطلّع الصفحة برّه شاشة الموبايل */
+.wj-rt-html{overflow-wrap:break-word}
+.wj-rt-html :is(.prj-art,.prj-hero,.prj-toc,.prj-sec,.prj-panel,.prj-prose,.prj-faqs,.prj-pc-list,.prj-loc-list,.prj-callout,.prj-box-pros,.prj-box-notes)>*{min-width:0}
 .wj-rt-p,.wj-rt-html p{margin:0 0 16px}
 .wj-rt-p:last-child,.wj-rt-html p:last-child{margin-bottom:0}
 

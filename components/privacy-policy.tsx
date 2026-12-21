@@ -723,7 +723,7 @@ const css = `
 .wj-pv-mtoc{display:none}
 
 /* النص */
-.wj-pv-article{display:grid;gap:18px}
+.wj-pv-article{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .wj-pv-sec{scroll-margin-top:110px;padding:clamp(20px,3vw,32px);border-radius:24px;border:1px solid rgba(212,166,60,.28);
   background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 3px 0 rgba(90,67,19,.5)}
 .wj-pv-sec header{display:flex;align-items:center;gap:14px;margin-bottom:16px}
@@ -763,7 +763,7 @@ const css = `
 
 /* ---------- تجاوب ---------- */
 @media (max-width:1023px){
-  .wj-pv-layout{grid-template-columns:1fr}
+  .wj-pv-layout{grid-template-columns:minmax(0,1fr)}
   .wj-pv-aside{position:static}
   .wj-pv-dtoc{display:none}
   .wj-pv-mtoc{display:block;border-radius:16px;border:1px solid rgba(212,166,60,.35);background:rgba(255,255,255,.04)}

@@ -1,5 +1,12 @@
 /* Tailwind اتشال: الموقع كله CSS مخصص، والـ import كان بيدخّل كومبايلر Tailwind كامل (~120KB) في JavaScript المتصفح */
 
+/* الـ padding يتحسب جوه العرض: من غيرها أي عنصر width:100% بـ padding
+   بيبقى أعرض من شاشة الموبايل ويظهر شريط فاضي بطول الصفحة تحت الهمبورجر */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 :root {
   --bg-obsidian: #0b0d10;

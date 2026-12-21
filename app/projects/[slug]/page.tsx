@@ -573,7 +573,7 @@ const css = `
 /* Layout */
 .wj-pr-main{padding:clamp(36px,5vw,64px) 0 clamp(64px,8vw,100px)}
 .wj-pr-layout{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:28px;align-items:start}
-.wj-pr-content{display:grid;gap:24px}
+.wj-pr-content{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
 .wj-pr-side{position:sticky;top:102px;display:grid;gap:22px}
 
 .wj-pr-box{padding:clamp(22px,3.2vw,34px);border-radius:24px;
@@ -664,7 +664,7 @@ const css = `
 .wj-pr-dev-link:hover{background:rgba(212,166,60,.15);color:#fff}
 
 @media (max-width:1024px){
-  .wj-pr-layout{grid-template-columns:1fr}
+  .wj-pr-layout{grid-template-columns:minmax(0,1fr)}
   .wj-pr-side{position:static;order:-1}
 }
 @media (max-width:640px){
